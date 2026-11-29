@@ -98,6 +98,9 @@ class Team extends Model
     protected static function booted(): void
     {
         static::creating(function ($team) {
+            if (empty($team->city)) {
+                $team->city = 'Abancay';
+            }
             if (empty($team->code)) {
                 $prefix = strtoupper(substr(preg_replace('/[^A-Za-z0-9]/', '', (string) $team->name), 0, 3)) ?: 'EQP';
                 $candidate = $prefix . '-' . random_int(100, 999);
