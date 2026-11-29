@@ -48,3 +48,13 @@ Route::post('/logout', function (Request $request) {
     $request->session()->regenerateToken();
     return redirect('/');
 })->name('logout');
+
+
+// [HU-02] Playoffs y Clasificación Macrorregional
+Route::get("/playoffs", [\App\Http\Controllers\PlayoffPublicController::class, "index"])->name("playoffs.public");
+Route::prefix("admin")->name("admin.")->group(function () {
+    Route::get("/playoffs", [\App\Http\Controllers\Admin\PlayoffController::class, "index"])->name("playoffs.index");
+    Route::post("/playoffs/generate", [\App\Http\Controllers\Admin\PlayoffController::class, "generate"])->name("playoffs.generate");
+    Route::put("/playoffs/{playoffMatch}", [\App\Http\Controllers\Admin\PlayoffController::class, "update"])->name("playoffs.update");
+    Route::delete("/playoffs/reset", [\App\Http\Controllers\Admin\PlayoffController::class, "reset"])->name("playoffs.reset");
+});

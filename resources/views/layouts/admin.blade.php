@@ -21,6 +21,7 @@
                 <a href="{{ route('admin.teams.index') }}">Equipos</a>
                 <a href="{{ route('admin.players.index') }}">Jugadores</a>
                 <a href="{{ route('admin.matches.index') }}">Partidos</a>
+                <a href="{{ route('admin.playoffs.index') }}">Playoffs</a>
                 <a href="{{ route('admin.news.index') }}">Noticias</a>
             </nav>
             <div class="sidebar-footer">
