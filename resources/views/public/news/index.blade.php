@@ -28,7 +28,7 @@
         </div>
     @else
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            @foreach($news as$item)
+            @foreach($news as $item)
                 <article class="rounded-2xl bg-slate-900 border border-slate-800 overflow-hidden flex flex-col hover:border-yellow-500/50 transition">
                     <a href="{{ route('news.show', $item->slug) }}" class="block h-48 bg-slate-800 overflow-hidden">
                         @if($item->image_url)
