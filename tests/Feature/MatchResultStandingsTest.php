@@ -7,15 +7,39 @@ use App\Models\Team;
 use App\Models\User;
 use App\Services\StandingsService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
 class MatchResultStandingsTest extends TestCase
 {
     use RefreshDatabase;
 
+    private function createAdminUser(): User
+    {
+        $attributes = [
+            'name' => 'Admin Liga',
+            'email' => 'admin_' . uniqid() . '@liga.test',
+            'password' => bcrypt('password'),
+        ];
+
+        if (Schema::hasColumn('users', 'role')) {
+            $attributes['role'] = 'admin';
+        }
+
+        if (Schema::hasColumn('users', 'is_admin')) {
+            $attributes['is_admin'] = true;
+        }
+
+        $user = new User();
+        $user->forceFill($attributes);
+        $user->save();
+
+        return $user;
+    }
+
     public function test_registrar_resultado_actualiza_marcador_y_recalcula_tabla_fiba(): void
     {
-        $admin = User::factory()->create();
+        $admin = $this->createAdminUser();
 
         $halcones = Team::create([
             'name' => 'Halcones Abancay',
@@ -82,7 +106,7 @@ class MatchResultStandingsTest extends TestCase
 
     public function test_no_permite_registrar_partido_finalizado_en_empate(): void
     {
-        $admin = User::factory()->create();
+        $admin = $this->createAdminUser();
 
         $teamA = Team::create([
             'name' => 'Club Alpha',
