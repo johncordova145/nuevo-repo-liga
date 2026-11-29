@@ -1,17 +1,17 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Http\Request;
 
 use App\Http\Controllers\PublicController;
 use App\Http\Controllers\StandingController;
 use App\Http\Controllers\Admin\DashboardController;
-use Illuminate\Http\Request;
 use App\Http\Controllers\Admin\TeamController;
 use App\Http\Controllers\Admin\PlayerController;
 use App\Http\Controllers\Admin\MatchController;
 use App\Http\Controllers\Admin\NewsController as AdminNewsController;
 use App\Http\Controllers\AuthController;
-use App\Models\News;
 
 Route::get('/', [PublicController::class, 'home'])->name('home');
 Route::get('/partidos', [PublicController::class, 'matches'])->name('matches.public');
@@ -27,9 +27,12 @@ Route::post('/register', [AuthController::class, 'register']);
 Route::prefix('admin')->name('admin.')->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
     Route::resource('teams', TeamController::class);
+
+    Route::get('players/template', [PlayerController::class, 'downloadTemplate'])->name('players.template');
+    Route::post('players/import', [PlayerController::class, 'importCsv'])->name('players.import');
     Route::resource('players', PlayerController::class);
+
     Route::resource('matches', MatchController::class);
-    
     Route::resource('news', AdminNewsController::class);
 
     Route::middleware(['auth'])->group(function () {
