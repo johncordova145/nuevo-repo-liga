@@ -94,4 +94,18 @@ class Team extends Model
             ? $standingsCollection->sortByDesc($column)->take(3) 
             : $standingsCollection->sortBy($column)->take(3);
     }
+
+    protected static function booted(): void
+    {
+        static::creating(function ($team) {
+            if (empty($team->code)) {
+                $prefix = strtoupper(substr(preg_replace('/[^A-Za-z0-9]/', '', (string) $team->name), 0, 3)) ?: 'EQP';
+                $candidate = $prefix . '-' . random_int(100, 999);
+                while (static::where('code', $candidate)->exists()) {
+                    $candidate = $prefix . '-' . random_int(100, 999);
+                }
+                $team->code = $candidate;
+            }
+        });
+    }
 }
