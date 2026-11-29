@@ -52,4 +52,21 @@ class News extends Model
         return $this->belongsTo(User::class, 'user_id');
     }
     
+
+    public function scopePublished(Builder $query): Builder
+    {
+        return $query->whereNotNull("published_at");
+    }
+
+    public function getImageUrlAttribute(): ?string
+    {
+        if (!$this->image) {
+            return null;
+        }
+        if (str_starts_with($this->image, "http")) {
+            return $this->image;
+        }
+        $relative = str_starts_with($this->image, "news/") ? $this->image : "news/" . $this->image;
+        return asset("storage/" . $relative);
+    }
 }
