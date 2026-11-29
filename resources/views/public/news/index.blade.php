@@ -67,7 +67,7 @@
         </div>
 
         <div class="mt-8">
-            {{ $news->links() }}
+            @if(method_exists($news, 'links')) {{ $news->links() }} @endif
         </div>
     @endif
 </div>
