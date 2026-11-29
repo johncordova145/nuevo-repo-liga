@@ -40,7 +40,7 @@
         <div class="mt-10">
             <h2 class="text-lg font-bold text-yellow-400 uppercase tracking-wider mb-4">Otras noticias recientes</h2>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                @foreach($related as$rel)
+                @foreach($related as $rel)
                     <a href="{{ route('news.show', $rel->slug) }}"
                        class="p-4 rounded-xl bg-slate-900 border border-slate-800 hover:border-yellow-500/50 transition block">
                         <div class="text-xs text-gray-400 mb-1">{{ optional($rel->published_at)->format('d/m/Y') }}</div>
