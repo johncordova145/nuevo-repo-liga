@@ -29,8 +29,10 @@ class StoreMatchRequest extends FormRequest
 
             'home_score' => ['nullable', 'integer', 'min:0', 'max:300', Rule::requiredIf($needsScore)],
             'away_score' => ['nullable', 'integer', 'min:0', 'max:300', Rule::requiredIf($needsScore)],
-        ];
+            'notes' => ['nullable', 'string', 'max:500'],
+            ];
     }
+    
 
     public function after(): array
     {

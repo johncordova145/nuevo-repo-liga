@@ -23,7 +23,7 @@ class GameMatch extends Model
 
     protected $fillable = [
         'home_team_id', 'away_team_id', 'played_at', 'stage',
-        'venue', 'status', 'home_score', 'away_score',
+        'venue', 'status', 'home_score', 'away_score' ,'notes',
     ];
 
     protected $casts = ['played_at' => 'datetime'];
