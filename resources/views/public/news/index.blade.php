@@ -1,61 +1,74 @@
 @extends('layouts.fiba')
 
 @section('content')
-<div class="bg-[#0f172a] text-white min-h-screen py-10">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        <!-- Encabezado -->
-        <div class="flex flex-col md:flex-row md:items-center justify-between mb-8 pb-4 border-b border-slate-800 gap-4">
-            <div>
-                <h1 class="text-3xl font-extrabold text-amber-400 tracking-wide">Noticias y Afiches Oficiales</h1>
-                <p class="text-slate-400 text-sm mt-1">Etapa Macrorregional de Básquetbol 2026</p>
-            </div>
-            <div>
-                <span class="bg-red-600 text-white font-semibold text-xs px-3 py-1.5 rounded-full uppercase tracking-wider">
-                    Guerreros del Ampay - F.D.P.B.
-                </span>
-            </div>
+<div class="max-w-6xl mx-auto px-4 py-8">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8 border-b border-slate-800 pb-6">
+        <div>
+            <span class="px-3 py-1 rounded-full bg-yellow-500/20 text-yellow-400 text-xs font-bold uppercase tracking-widest">
+                Sala de Prensa Oficial • F.D.P.B.
+            </span>
+            <h1 class="text-3xl font-extrabold text-white mt-3">NOTICIAS Y COMUNICADOS</h1>
+            <p class="text-gray-400 text-sm mt-1">Actualidad del Campeonato Distrital de Basketball Abancay, resultados y Etapa Macrorregional.</p>
         </div>
 
-        <!-- Rejilla de Noticias -->
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            @forelse($news as $noticia)
-                <div class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden shadow-lg flex flex-col hover:border-slate-700 transition duration-300">
-                    
-                    <!-- Imagen / Afiche -->
-                    @if($noticia->imagen)
-                        <img src="{{ asset('storage/' . $noticia->imagen) }}" 
-                             alt="{{ $noticia->titulo }}" 
-                             class="w-full h-52 object-cover">
-                    @else
-                        <div class="w-full h-52 bg-slate-800 flex items-center justify-center text-slate-500 font-medium border-b border-slate-800">
-                            Sin Afiche Oficial
-                        </div>
-                    @endif
-
-                    <!-- Contenido de la Tarjeta -->
-                    <div class="p-5 flex flex-col flex-grow">
-                        <small class="text-amber-400 font-medium text-xs mb-2">
-                            {{ $noticia->created_at ? $noticia->created_at->format('d/m/Y') : date('d/m/Y') }}
-                        </small>
-                        
-                        <h2 class="text-xl font-bold text-white mb-2 leading-snug hover:text-amber-400 transition">
-                            {{ $noticia->titulo }}
-                        </h2>
-                        
-                        <p class="text-slate-400 text-sm flex-grow line-clamp-3 mb-4">
-                            {{ Str::limit($noticia->resumen ?? $noticia->contenido, 120) }}
-                        </p>
-                    </div>
-
-                </div>
-            @empty
-                <div class="col-span-full bg-slate-900 border border-slate-800 rounded-xl p-8 text-center text-slate-400">
-                    <p class="text-lg">No hay noticias o afiches publicados por el momento.</p>
-                </div>
-            @endforelse
-        </div>
-
+        <form action="{{ route('news.index') }}" method="GET" class="flex gap-2 w-full md:w-80">
+            <input type="text" name="q" value="{{ $search ?? '' }}"
+                   placeholder="Buscar noticia..."
+                   class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-yellow-400">
+            <button type="submit"
+                    class="px-4 py-2 rounded-lg bg-yellow-500 hover:bg-yellow-400 text-slate-950 font-bold text-sm">
+                Buscar
+            </button>
+        </form>
     </div>
+
+    @if($news->isEmpty())
+        <div class="p-10 rounded-2xl bg-slate-900 border border-slate-800 text-center text-gray-400">
+            No se encontraron noticias publicadas{{ !empty($search) ? ' para "' . $search . '"' : '' }}.
+        </div>
+    @else
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            @foreach($news as$item)
+                <article class="rounded-2xl bg-slate-900 border border-slate-800 overflow-hidden flex flex-col hover:border-yellow-500/50 transition">
+                    <a href="{{ route('news.show', $item->slug) }}" class="block h-48 bg-slate-800 overflow-hidden">
+                        @if($item->image_url)
+                            <img src="{{ $item->image_url }}" alt="{{ $item->title }}" class="w-full h-full object-cover">
+                        @else
+                            <div class="w-full h-full flex items-center justify-center bg-gradient-to-br from-slate-800 to-slate-950 text-yellow-400 font-extrabold text-sm tracking-wider">
+                                LIGA BASKETBALL ABANCAY
+                            </div>
+                        @endif
+                    </a>
+
+                    <div class="p-5 flex-1 flex flex-col justify-between">
+                        <div>
+                            <div class="text-xs text-yellow-400 font-semibold mb-2">
+                                {{ optional($item->published_at)->format('d/m/Y') }}
+                            </div>
+                            <h2 class="text-lg font-bold text-white leading-snug mb-2">
+                                <a href="{{ route('news.show', $item->slug) }}" class="hover:text-yellow-400 transition">
+                                    {{ $item->title }}
+                                </a>
+                            </h2>
+                            <p class="text-sm text-gray-400 line-clamp-3">
+                                {{ $item->excerpt ?: \Illuminate\Support\Str::limit(strip_tags($item->content), 130) }}
+                            </p>
+                        </div>
+
+                        <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between">
+                            <span class="text-xs text-gray-500">{{ $item->author->name ?? 'Prensa Liga Abancay' }}</span>
+                            <a href="{{ route('news.show', $item->slug) }}" class="text-xs font-bold text-yellow-400 hover:underline">
+                                Leer nota →
+                            </a>
+                        </div>
+                    </div>
+                </article>
+            @endforeach
+        </div>
+
+        <div class="mt-8">
+            {{ $news->links() }}
+        </div>
+    @endif
 </div>
 @endsection

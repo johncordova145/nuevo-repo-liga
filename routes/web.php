@@ -19,6 +19,7 @@ Route::get('/calendario', [PublicController::class, 'calendar'])->name('calendar
 Route::get('/ranking', [StandingController::class, 'index'])->name('ranking.public');
 Route::get('/tabla-posiciones', [StandingController::class, 'index'])->name('standings.index');
 Route::get('/noticias', [PublicController::class, 'index'])->name('news.index');
+Route::get('/noticias/{slug}', [PublicController::class, 'show'])->name('news.show');
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login']);
 Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
