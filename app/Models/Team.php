@@ -102,10 +102,11 @@ class Team extends Model
                 $team->city = 'Abancay';
             }
             if (empty($team->code)) {
-                $prefix = strtoupper(substr(preg_replace('/[^A-Za-z0-9]/', '', (string) $team->name), 0, 3)) ?: 'EQP';
-                $candidate = $prefix . '-' . random_int(100, 999);
+                $clean = strtoupper(preg_replace('/[^A-Za-z0-9]/', '', (string) $team->name));
+                $prefix = str_pad(substr($clean, 0, 2), 2, 'X');
+                $candidate = $prefix . random_int(0, 9);
                 while (static::where('code', $candidate)->exists()) {
-                    $candidate = $prefix . '-' . random_int(100, 999);
+                    $candidate = substr(str_shuffle('ABCDEFGHJKLMNPQRSTUVWXYZ0123456789'), 0, 3);
                 }
                 $team->code = $candidate;
             }
