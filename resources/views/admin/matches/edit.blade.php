@@ -91,6 +91,12 @@
                 </div>
             </div>
         </div>
+        
+        <div class="mt-6">
+            <label class="block text-sm font-medium text-gray-300 mb-2">Observaciones (`notes`)</label>
+            <textarea name="notes" rows="3" maxlength="500"
+                class="w-full bg-slate-950 border border-slate-700 rounded-lg px-4 py-2.5 text-white">{{ old('notes', $match->notes) }}</textarea>
+        </div>
 
         <div class="mt-8 flex items-center justify-end space-x-4 border-t border-slate-800 pt-6">
             <a href="{{ route('admin.matches.index') }}" class="px-5 py-2.5 rounded-lg text-sm font-medium text-gray-400 hover:text-white">
