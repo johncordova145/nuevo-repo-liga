@@ -12,8 +12,8 @@ class User extends Authenticatable
     use HasFactory, Notifiable;
 
     public const ROLE_ADMIN = 'admin';
+    public const ROLE_PLANILLERO = 'planillero';
     public const ROLE_USER = 'user';
-
 
     protected $fillable = ['name', 'email', 'password', 'role'];
 
@@ -31,6 +31,11 @@ class User extends Authenticatable
 
     public function isAdmin(): bool
     {
-        return $this->role === 'admin';
+        return $this->role === self::ROLE_ADMIN;
+    }
+
+    public function canAccessAdminPanel(): bool
+    {
+        return in_array($this->role, [self::ROLE_ADMIN, self::ROLE_PLANILLERO], true);
     }
 }
