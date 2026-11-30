@@ -18,6 +18,12 @@
         </div>
     @endif
 
+    @if(session('error'))
+        <div class="mb-4 bg-red-500/10 border border-red-500/30 text-red-300 px-4 py-3 rounded-lg text-sm">
+            {{ session('error') }}
+        </div>
+    @endif
+
     @if($errors->any())
         <div class="mb-4 bg-red-500/10 border border-red-500/30 text-red-300 px-4 py-3 rounded-lg text-sm">
             <ul class="list-disc list-inside">
@@ -94,6 +100,17 @@
                                     class="inline-block bg-blue-500/15 text-blue-400 hover:bg-blue-500/25 px-3 py-1 rounded text-xs font-semibold">
                                     Resultado
                                 </button>
+                                @if($match->status === 'finished')
+                                    <a href="{{ route('admin.matches.stats.edit', $match) }}"
+                                       class="inline-block bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25 px-3 py-1 rounded text-xs font-semibold">
+                                        Planilla
+                                    </a>
+                                @else
+                                    <span title="Disponible solo en partidos finalizados"
+                                          class="inline-block bg-slate-800 text-slate-500 px-3 py-1 rounded text-xs font-semibold cursor-not-allowed">
+                                        Planilla
+                                    </span>
+                                @endif
                                 <a href="{{ route('admin.matches.edit', $match) }}" class="inline-block bg-amber-500/10 text-amber-400 hover:bg-amber-500/20 px-3 py-1 rounded text-xs font-medium">Editar</a>
                                 <form action="{{ route('admin.matches.destroy', $match) }}" method="POST" class="inline-block" onsubmit="return confirm('¿Estás seguro de eliminar este partido?');">
                                     @csrf
