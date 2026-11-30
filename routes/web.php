@@ -59,3 +59,11 @@ Route::prefix("admin")->name("admin.")->group(function () {
     Route::put("/playoffs/{playoffMatch}", [\App\Http\Controllers\Admin\PlayoffController::class, "update"])->name("playoffs.update");
     Route::delete("/playoffs/reset", [\App\Http\Controllers\Admin\PlayoffController::class, "reset"])->name("playoffs.reset");
 });
+
+// [HU-04] Registro de estadísticas individuales por partido
+Route::prefix('admin')->name('admin.')->group(function () {
+    Route::get('matches/{match}/stats', [\App\Http\Controllers\Admin\MatchStatsController::class, 'edit'])
+        ->name('matches.stats.edit');
+    Route::put('matches/{match}/stats', [\App\Http\Controllers\Admin\MatchStatsController::class, 'update'])
+        ->name('matches.stats.update');
+});

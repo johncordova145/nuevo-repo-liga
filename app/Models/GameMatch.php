@@ -5,7 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class GameMatch extends Model
 {
@@ -23,7 +23,7 @@ class GameMatch extends Model
 
     protected $fillable = [
         'home_team_id', 'away_team_id', 'played_at', 'stage',
-        'venue', 'status', 'home_score', 'away_score' ,'notes',
+        'venue', 'status', 'home_score', 'away_score', 'notes',
     ];
 
     protected $casts = ['played_at' => 'datetime'];
@@ -38,6 +38,10 @@ class GameMatch extends Model
         return $this->belongsTo(Team::class, 'away_team_id');
     }
 
+    public function playerStats(): HasMany
+    {
+        return $this->hasMany(PlayerMatchStat::class, 'game_match_id');
+    }
 
     public function scopeFinished(Builder $q): Builder
     {
@@ -59,7 +63,6 @@ class GameMatch extends Model
         return $q->whereDate('played_at', $date);
     }
 
-
     public function isFinished(): bool
     {
         return $this->status === self::FINISHED;
@@ -70,14 +73,12 @@ class GameMatch extends Model
         return $this->status === self::LIVE;
     }
 
-
     public function hasScore(): bool
     {
         return $this->status !== self::SCHEDULED
             && $this->home_score !== null
             && $this->away_score !== null;
     }
-
 
     public function winnerSide(): ?string
     {
