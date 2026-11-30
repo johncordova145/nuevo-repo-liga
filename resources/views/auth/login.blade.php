@@ -1,58 +1,74 @@
 @extends('layouts.fiba')
 
+@section('title', 'Iniciar Sesión - Liga Distrital de Basketball Abancay')
+
 @section('content')
-<div class="relative min-h-[85vh] flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 bg-slate-950">
-    <div class="absolute inset-0 z-0 opacity-25 bg-cover bg-center" style="background-image: url('{{ asset('images/trophy-bg.jpg') }}');"></div>
-    <div class="absolute inset-0 z-0 bg-gradient-to-t from-slate-950 via-slate-950/80 to-transparent"></div>
-
-    <div class="relative z-10 w-full max-w-md bg-slate-900/95 backdrop-blur-md rounded-3xl p-8 border border-slate-800 shadow-2xl">
-        <div class="mb-4">
-            <a href="{{ url('/') }}" class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-slate-800 text-slate-300 hover:bg-slate-700 transition-colors">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
-            </a>
-        </div>
-
+<div class="min-h-[75vh] flex items-center justify-center px-4 py-12">
+    <div class="w-full max-w-md bg-slate-900/95 border border-slate-800 rounded-2xl shadow-2xl p-8">
         <div class="text-center mb-6">
-            <h2 class="text-xs font-bold uppercase tracking-widest text-orange-500 mb-1">Liga de Básquetbol</h2>
-            <h1 class="text-2xl font-black text-white tracking-wide">Únete a nosotros</h1>
-            <p class="text-xs text-slate-400 mt-1">para disfrutar de funciones exclusivas</p>
+            <span class="inline-block px-3 py-1 text-xs font-extrabold uppercase tracking-widest rounded-full bg-[#ccff00]/15 text-[#ccff00] mb-2">
+                Acceso Oficial F.D.P.B.
+            </span>
+            <h1 class="text-2xl font-black text-white tracking-tight">Iniciar Sesión</h1>
+            <p class="text-slate-400 text-sm mt-1">Ingresa tus credenciales para continuar</p>
         </div>
 
-        @if ($errors->any())
-            <div class="mb-6 p-3 bg-amber-500/10 border border-amber-500/30 rounded-xl text-amber-400 text-xs">
-                <p class="font-bold mb-0.5">¡Aviso de acceso!</p>
-                <span>{{ $errors->first() }}</span>
+        @if(session('error'))
+            <div class="mb-4 p-3 rounded-lg bg-red-500/15 border border-red-500/40 text-red-300 text-sm">
+                {{ session('error') }}
             </div>
         @endif
 
-        <form method="POST" action="{{ route('login') }}" class="space-y-4">
+        @if($errors->any())
+            <div class="mb-4 p-3 rounded-lg bg-red-500/15 border border-red-500/40 text-red-300 text-sm">
+                {{ $errors->first() }}
+            </div>
+        @endif
+
+        <form method="POST" action="{{ route('login') }}" class="space-y-5">
             @csrf
 
             <div>
-                <input type="email" name="email" value="{{ old('email') }}" required autofocus placeholder="Email" 
-                    class="w-full px-4 py-3 bg-slate-950/60 border border-slate-800 rounded-xl text-white placeholder-slate-500 text-sm focus:outline-none focus:border-orange-500 focus:ring-1 focus:ring-orange-500 transition-all">
+                <label for="email" class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
+                    Correo Electrónico
+                </label>
+                <input id="email" type="email" name="email" value="{{ old('email') }}" required autofocus
+                       placeholder="correo@ejemplo.com"
+                       class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:border-[#ccff00]">
             </div>
 
-            <div class="relative">
-                <input type="password" name="password" required placeholder="Password" 
-                    class="w-full px-4 py-3 bg-slate-950/60 border border-slate-800 rounded-xl text-white placeholder-slate-500 text-sm focus:outline-none focus:border-orange-500 focus:ring-1 focus:ring-orange-500 transition-all">
+            <div>
+                <label for="password" class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
+                    Contraseña
+                </label>
+                <div class="relative">
+                    <input id="password" type="password" name="password" required
+                           placeholder="••••••••"
+                           class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:border-[#ccff00] pr-16">
+                    <button type="button" onclick="const p=document.getElementById('password'); p.type=p.type==='password'?'text':'password'; this.textContent=p.type==='password'?'Ver':'Ocultar';"
+                            class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400 hover:text-[#ccff00]">
+                        Ver
+                    </button>
+                </div>
             </div>
 
-            <div class="flex items-center justify-end text-xs">
-                @if (Route::has('password.request'))
-                    <a href="{{ route('password.request') }}" class="text-slate-400 hover:text-orange-400 transition-colors">
-                        ¿Has olvidado tu contraseña?
-                    </a>
-                @endif
-            </div>
-            <div class="text-center mt-4 text-xs text-slate-400">
-                ¿No tienes cuenta? <a href="{{ route('register') }}" class="text-orange-400 hover:underline">Regístrate aquí</a>
+            <div class="flex items-center justify-between text-xs text-slate-400">
+                <label class="inline-flex items-center gap-2 cursor-pointer">
+                    <input type="checkbox" name="remember" class="rounded border-slate-700 bg-slate-950 text-[#ccff00]">
+                    <span>Mantener sesión iniciada</span>
+                </label>
             </div>
 
-            <button type="submit" class="w-full py-3.5 px-4 bg-[#ccff00] hover:bg-[#b3e600] text-slate-950 font-black rounded-full uppercase tracking-wider text-sm transition-all shadow-lg shadow-[#ccff00]/10 hover:shadow-[#ccff00]/20 mt-2">
-                Conectar
+            <button type="submit"
+                    class="w-full py-3 bg-[#ccff00] hover:bg-[#b3e600] text-slate-950 font-black rounded-xl uppercase tracking-wider text-sm transition-all shadow-lg shadow-[#ccff00]/15">
+                Ingresar al Sistema
             </button>
         </form>
+
+        <p class="mt-6 text-center text-sm text-slate-400">
+            ¿Aún no tienes cuenta de aficionado?
+            <a href="{{ route('register') }}" class="text-[#ccff00] font-bold hover:underline">Regístrate aquí</a>
+        </p>
     </div>
 </div>
 @endsection

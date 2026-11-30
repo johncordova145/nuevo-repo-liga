@@ -11,8 +11,14 @@ use Illuminate\View\View;
 
 class AuthController extends Controller
 {
-    public function showLogin(): View
+    public function showLogin(): View|RedirectResponse
     {
+        if (Auth::check()) {
+            /** @var User $user */
+            $user = Auth::user();
+            return redirect()->route($user->canAccessAdminPanel() ? 'admin.dashboard' : 'home');
+        }
+
         return view('auth.login');
     }
 
@@ -21,26 +27,40 @@ class AuthController extends Controller
         $credentials = $request->validate([
             'email' => ['required', 'email'],
             'password' => ['required'],
+        ], [
+            'email.required' => 'Ingresa tu correo electrónico.',
+            'email.email' => 'El formato del correo electrónico no es válido.',
+            'password.required' => 'Ingresa tu contraseña.',
         ]);
 
         if (Auth::attempt($credentials, $request->boolean('remember'))) {
-            $request->session()->regenerate(); 
+            $request->session()->regenerate();
 
             /** @var User $user */
             $user = Auth::user();
 
-            $default = ($user && $user->isAdmin()) ? route('admin.dashboard') : route('home');
+            if ($user && $user->canAccessAdminPanel()) {
+                return redirect()->intended(route('admin.dashboard'))
+                    ->with('success', 'Bienvenido al Panel Administrativo, ' . $user->name . '.');
+            }
 
-            return redirect()->intended($default);
+            return redirect()->route('home')
+                ->with('success', 'Sesión iniciada correctamente.');
         }
 
         return back()
-            ->withErrors(['email' => 'El correo o la contraseña no son correctos.'])
+            ->withErrors(['email' => 'Las credenciales ingresadas no coinciden con nuestros registros.'])
             ->onlyInput('email');
     }
 
-    public function showRegister(): View
+    public function showRegister(): View|RedirectResponse
     {
+        if (Auth::check()) {
+            /** @var User $user */
+            $user = Auth::user();
+            return redirect()->route($user->canAccessAdminPanel() ? 'admin.dashboard' : 'home');
+        }
+
         return view('auth.register');
     }
 
@@ -50,14 +70,26 @@ class AuthController extends Controller
             'name' => ['required', 'string', 'max:100'],
             'email' => ['required', 'email', 'max:150', 'unique:users,email'],
             'password' => ['required', 'confirmed', Password::min(8)],
+        ], [
+            'name.required' => 'Ingresa tu nombre completo.',
+            'email.required' => 'Ingresa un correo electrónico.',
+            'email.unique' => 'Este correo ya está registrado en la liga.',
+            'password.confirmed' => 'La confirmación de contraseña no coincide.',
+            'password.min' => 'La contraseña debe tener al menos 8 caracteres.',
         ]);
 
-        $user = User::create($data); 
+        $user = User::create([
+            'name' => $data['name'],
+            'email' => $data['email'],
+            'password' => $data['password'],
+            'role' => User::ROLE_USER,
+        ]);
 
         Auth::login($user);
         $request->session()->regenerate();
 
-        return redirect()->route('home')->with('success', '¡Cuenta creada! Bienvenido.');
+        return redirect()->route('home')
+            ->with('success', '¡Cuenta creada exitosamente! Bienvenido a la Liga de Basketball Abancay.');
     }
 
     public function logout(Request $request): RedirectResponse
