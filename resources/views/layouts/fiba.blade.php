@@ -24,6 +24,7 @@
                 <li><a href="{{ route('news.index') }}" class="{{ request()->routeIs('news') ? 'active' : '' }}">Noticias</a></li>
                 <li><a href="{{ route('ranking.public') }}" class="{{ request()->routeIs('ranking.public') ? 'active' : '' }}">Clasificación</a></li>
                 <li><a href="{{ route('playoffs.public') }}" class="{{ request()->routeIs('playoffs.public') ? 'active' : '' }}">Playoffs</a></li>
+                <li><a href="{{ route('teams.public.index') }}" class="{{ request()->routeIs('teams.public.*') ? 'active' : '' }}">Equipos</a></li>
                 <li><a href="{{ route('calendar.public') }}" class="{{ request()->routeIs('calendar.public') ? 'active' : '' }}">Calendario</a></li>
                 @include('layouts.nav')
                 

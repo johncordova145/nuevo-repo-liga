@@ -39,6 +39,7 @@
                             <td class="py-3 px-4">{{ $team->city ?? 'Abancay' }}</td>
                             <td class="py-3 px-4">{{ $team->coach }}</td>
                             <td class="py-3 px-4 text-center space-x-2">
+                                <a href="{{ route('admin.teams.roster', $team) }}" class="inline-block bg-blue-500/10 text-blue-400 hover:bg-blue-500/20 px-3 py-1 rounded text-xs font-medium transition">Plantilla</a>
                                 <a href="{{ route('admin.teams.edit', $team) }}" class="inline-block bg-amber-500/10 text-amber-400 hover:bg-amber-500/20 px-3 py-1 rounded text-xs font-medium transition">Editar</a>
                                 <form action="{{ route('admin.teams.destroy', $team) }}" method="POST" class="inline-block">
                                     @csrf
