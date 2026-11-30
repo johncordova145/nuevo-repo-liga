@@ -5,3 +5,6 @@
 /storage/*.key
 /public/storage
 /public/hot
+/storage/framework/sessions/*
+/storage/framework/views/*
+/database/database.sqlite
