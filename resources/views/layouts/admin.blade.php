@@ -18,10 +18,20 @@
             </div>
             <nav class="sidebar-nav">
                 <a href="{{ url('/admin') }}">PANEL ADMIN</a>
-                <a href="{{ route('admin.teams.index') }}">Equipos</a>
-                <a href="{{ route('admin.players.index') }}">Jugadores</a>
-                <a href="{{ route('admin.matches.index') }}">Partidos</a>
-                <a href="{{ route('admin.news.index') }}">Noticias</a>
+
+                @if(auth()->user()->role === 'admin')
+                    <a href="{{ route('admin.teams.index') }}">Equipos</a>
+                @endif
+
+                @if(in_array(auth()->user()->role, ['admin', 'planillero']))
+                    <a href="{{ route('admin.players.index') }}">Jugadores</a>
+                    <a href="{{ route('admin.matches.index') }}">Partidos</a>
+                @endif
+
+                @if(auth()->user()->role === 'admin')
+                    <a href="{{ route('admin.news.index') }}">Noticias</a>
+                    <a href="{{ route('admin.users.index') }}">Usuarios y Roles</a>
+                @endif
             </nav>
             <div class="sidebar-footer">
                 <form action="{{ route('logout') }}" method="POST" class="inline">

@@ -1,42 +1,50 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Http\Request;
 
 use App\Http\Controllers\PublicController;
 use App\Http\Controllers\StandingController;
+use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Admin\DashboardController;
-use Illuminate\Http\Request;
 use App\Http\Controllers\Admin\TeamController;
 use App\Http\Controllers\Admin\PlayerController;
 use App\Http\Controllers\Admin\MatchController;
 use App\Http\Controllers\Admin\NewsController as AdminNewsController;
-use App\Http\Controllers\AuthController;
-use App\Models\News;
+use App\Http\Controllers\Admin\UserController;
 
+// Rutas públicas (acceso libre para el público y usuarios registrados sin permisos de edición)
 Route::get('/', [PublicController::class, 'home'])->name('home');
 Route::get('/partidos', [PublicController::class, 'matches'])->name('matches.public');
 Route::get('/calendario', [PublicController::class, 'calendar'])->name('calendar.public');
 Route::get('/ranking', [StandingController::class, 'index'])->name('ranking.public');
 Route::get('/tabla-posiciones', [StandingController::class, 'index'])->name('standings.index');
 Route::get('/noticias', [PublicController::class, 'index'])->name('news.index');
+
+// Autenticación
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login']);
 Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
 Route::post('/register', [AuthController::class, 'register']);
 
-Route::prefix('admin')->name('admin.')->group(function () {
+// Panel de Administración: Rutas compartidas entre Admin y Planillero
+Route::middleware(['auth', 'role:admin,planillero'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
-    Route::resource('teams', TeamController::class);
-    Route::resource('players', PlayerController::class);
     Route::resource('matches', MatchController::class);
-    
+    Route::resource('players', PlayerController::class);
+});
+
+// Panel de Administración: Rutas exclusivas para Admin
+Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::resource('teams', TeamController::class);
     Route::resource('news', AdminNewsController::class);
 
-    Route::middleware(['auth'])->group(function () {
-        Route::get('/dashboard-alt', [AdminNewsController::class, 'dashboard'])
-            ->name('dashboard.alt')
-            ->middleware('can:admin');
-    });
+    // Gestión de usuarios y roles [HU-07]
+    Route::get('/usuarios', [UserController::class, 'index'])->name('users.index');
+    Route::patch('/usuarios/{user}/rol', [UserController::class, 'updateRole'])->name('users.updateRole');
+
+    Route::get('/dashboard-alt', [AdminNewsController::class, 'dashboard'])->name('dashboard.alt');
 });
 
 Route::post('/logout', function (Request $request) {
