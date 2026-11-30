@@ -17,14 +17,14 @@
                 <span>GUERREROS DEL AMPAY</span>
             </div>
             <ul class="nav-links">
-                <li>@if(auth()->check() && auth()->user()->canAccessAdminPanel())
-    <a href="{{ route('home') }}" class="{{ request()->routeIs('home') ? 'active' : '' }}">Inicio</a></li>
+                <li><a href="{{ route('home') }}" class="{{ request()->routeIs('home') ? 'active' : '' }}">Inicio</a></li>
                 <li><a href="{{ route('matches.public') }}" class="{{ request()->routeIs('matches.public') ? 'active' : '' }}">Partidos</a></li>
                 <li><a href="{{ route('news.index') }}" class="{{ request()->routeIs('news.*') ? 'active' : '' }}">Noticias</a></li>
                 <li><a href="{{ route('ranking.public') }}" class="{{ request()->routeIs('ranking.public') ? 'active' : '' }}">Clasificación</a></li>
                 <li><a href="{{ route('calendar.public') }}" class="{{ request()->routeIs('calendar.public') ? 'active' : '' }}">Calendario</a></li>
                 @include('layouts.nav')
-                <li><a href="{{ route('admin.dashboard') }}" class="admin-link">Panel Admin</a>
+                <li>@if(auth()->check() && auth()->user()->canAccessAdminPanel())
+    <a href="{{ route('admin.dashboard') }}" class="admin-link">Panel Admin</a>
 @endif</li>
             </ul>
         </nav>
