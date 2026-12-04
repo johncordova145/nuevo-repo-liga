@@ -13,3 +13,4 @@
 !/storage/framework/views/.gitignore
 /storage/logs/*.log
 /.phpunit.result.cache
+/storage/framework/cache/data/*
