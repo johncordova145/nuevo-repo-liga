@@ -94,4 +94,22 @@ class Team extends Model
             ? $standingsCollection->sortByDesc($column)->take(3) 
             : $standingsCollection->sortBy($column)->take(3);
     }
+
+    protected static function booted(): void
+    {
+        static::creating(function ($team) {
+            if (empty($team->city)) {
+                $team->city = 'Abancay';
+            }
+            if (empty($team->code)) {
+                $clean = strtoupper(preg_replace('/[^A-Za-z0-9]/', '', (string) $team->name));
+                $prefix = str_pad(substr($clean, 0, 2), 2, 'X');
+                $candidate = $prefix . random_int(0, 9);
+                while (static::where('code', $candidate)->exists()) {
+                    $candidate = substr(str_shuffle('ABCDEFGHJKLMNPQRSTUVWXYZ0123456789'), 0, 3);
+                }
+                $team->code = $candidate;
+            }
+        });
+    }
 }

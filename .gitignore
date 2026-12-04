@@ -5,3 +5,12 @@
 /storage/*.key
 /public/storage
 /public/hot
+
+# Archivos temporales de Laravel y PHPUnit
+/storage/framework/sessions/*
+!/storage/framework/sessions/.gitignore
+/storage/framework/views/*
+!/storage/framework/views/.gitignore
+/storage/logs/*.log
+/.phpunit.result.cache
+/storage/framework/cache/data/*

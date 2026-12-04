@@ -11,11 +11,38 @@ use Illuminate\View\View;
 
 class PublicController extends Controller
 {
-    public function index(): View
+    public function index(\Illuminate\Http\Request $request): View
     {
-        
-        $news = \App\Models\News::latest()->get();
-        return view('public.news.index', compact('news'));
+        $search = trim((string) $request->query('q', ''));
+
+        $news = \App\Models\News::published()
+            ->when($search !== '', function ($q) use ($search) {
+                $q->where(function ($sub) use ($search) {
+                    $sub->where('title', 'like', "%{$search}%")
+                        ->orWhere('excerpt', 'like', "%{$search}%");
+                });
+            })
+            ->latest('published_at')
+            ->paginate(9)
+            ->withQueryString();
+
+        return view('public.news.index', compact('news', 'search'));
+    }
+
+    public function show(string $slug): View
+    {
+        $article = \App\Models\News::published()
+            ->with('author')
+            ->where('slug', $slug)
+            ->firstOrFail();
+
+        $related = \App\Models\News::published()
+            ->where('id', '!=', $article->id)
+            ->latest('published_at')
+            ->take(3)
+            ->get();
+
+        return view('public.news.show', compact('article', 'related'));
     }
     public function home(): View
     {
