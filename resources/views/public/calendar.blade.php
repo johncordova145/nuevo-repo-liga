@@ -1,40 +1,47 @@
 @extends('layouts.fiba')
 
 @section('content')
+@php
+    $activeCategoria = $categoria ?? request('categoria', 'todos');
+    $currentMonthParam = isset($month) ? $month->format('Y-m') : request('mes');
+@endphp
 <div class="container mx-auto px-4 py-8">
-    <h1 class="text-3xl font-bold text-white mb-6">Calendario de Partidos</h1>
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+        <h1 class="text-3xl font-bold text-white">Calendario de Partidos</h1>
+
+        <div class="flex flex-wrap gap-2">
+            <a href="{{ route('calendar.print', ['mes' => $currentMonthParam, 'categoria' => $activeCategoria]) }}"
+               target="_blank"
+               class="px-4 py-2 bg-gray-800 hover:bg-gray-700 border border-gray-700 text-gray-100 rounded-lg text-sm font-semibold transition">
+                Vista Imprimible
+            </a>
+            <a href="{{ route('calendar.pdf', ['mes' => $currentMonthParam, 'categoria' => $activeCategoria]) }}"
+               class="px-4 py-2 bg-orange-600 hover:bg-orange-500 text-white rounded-lg text-sm font-bold transition">
+                Descargar PDF
+            </a>
+        </div>
+    </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        
-
         <div class="lg:col-span-2 space-y-6">
-            
-
             <div class="bg-gray-900 border border-gray-800 rounded-lg p-4">
-                <div class="flex space-x-6 text-sm font-semibold">
-                    <a href="{{ route('calendar.public', ['categoria' => 'mayores', 'mes' => request('mes')]) }}" 
-                        class="{{ (request('categoria', 'mayores') == 'mayores') ? 'text-orange-400 border-b-2 border-orange-400 pb-2 -mb-2' : 'text-gray-400 hover:text-white pb-2 -mb-2' }}">
-                        Mayores
-                    </a>
-                    <a href="{{ route('calendar.public', ['categoria' => 'u19', 'mes' => request('mes')]) }}" 
-                        class="{{ (request('categoria') == 'u19') ? 'text-orange-400 border-b-2 border-orange-400 pb-2 -mb-2' : 'text-gray-400 hover:text-white pb-2 -mb-2' }}">
-                        U19
-                    </a>
-                    <a href="{{ route('calendar.public', ['categoria' => 'u14', 'mes' => request('mes')]) }}" 
-                        class="{{ (request('categoria') == 'u14') ? 'text-orange-400 border-b-2 border-orange-400 pb-2 -mb-2' : 'text-gray-400 hover:text-white pb-2 -mb-2' }}">
-                        U14
-                    </a>
+                <div class="flex flex-wrap gap-6 text-sm font-semibold">
+                    @foreach(['todos' => 'Todos', 'mayores' => 'Mayores', 'u19' => 'U19', 'u14' => 'U14'] as $catKey => $catLabel)
+                        <a href="{{ route('calendar.public', ['categoria' => $catKey, 'mes' => $currentMonthParam]) }}"
+                           class="{{ $activeCategoria === $catKey ? 'text-orange-400 border-b-2 border-orange-400 pb-2 -mb-2' : 'text-gray-400 hover:text-white pb-2 -mb-2' }}">
+                            {{ $catLabel }}
+                        </a>
+                    @endforeach
                 </div>
             </div>
 
             <div class="bg-gray-900 border border-gray-800 rounded-lg p-4 flex justify-between items-center text-white">
-                <a href="{{ route('calendar.public', ['mes' => $prev ?? '']) }}" class="px-3 py-1 bg-gray-800 hover:bg-gray-700 rounded text-sm">&larr; Mes Anterior</a>
+                <a href="{{ route('calendar.public', ['mes' => $prev ?? '', 'categoria' => $activeCategoria]) }}" class="px-3 py-1 bg-gray-800 hover:bg-gray-700 rounded text-sm">← Mes Anterior</a>
                 <span class="font-bold text-orange-400 capitalize">
                     {{ isset($month) ? $month->translatedFormat('F Y') : 'Mes Actual' }}
                 </span>
-                <a href="{{ route('calendar.public', ['mes' => $next ?? '']) }}" class="px-3 py-1 bg-gray-800 hover:bg-gray-700 rounded text-sm">Mes Siguiente &rarr;</a>
+                <a href="{{ route('calendar.public', ['mes' => $next ?? '', 'categoria' => $activeCategoria]) }}" class="px-3 py-1 bg-gray-800 hover:bg-gray-700 rounded text-sm">Mes Siguiente →</a>
             </div>
-
 
             @isset($days)
                 @forelse($days as $dateString => $matchesOnDay)
@@ -60,7 +67,7 @@
                                         </div>
                                         <div>
                                             <h3 class="font-bold text-white text-base">
-                                                {{ $match->homeTeam->name ?? 'Local' }} 
+                                                {{ $match->homeTeam->name ?? 'Local' }}
                                                 @if($match->status === 'finished')
                                                     <span class="mx-2 text-orange-400 font-extrabold">{{ $match->home_score }} - {{ $match->away_score }}</span>
                                                 @else
@@ -69,7 +76,7 @@
                                                 {{ $match->awayTeam->name ?? 'Visita' }}
                                             </h3>
                                             <p class="text-xs text-gray-400 mt-1">
-                                                Coliseo Cerrado de Abancay • Categoría: <span class="uppercase font-semibold text-gray-300">{{ $match->category }}</span>
+                                                Coliseo Cerrado de Abancay • Categoría: <span class="uppercase font-semibold text-gray-300">{{ $match->category ?: ($match->homeTeam->category ?? 'General') }}</span>
                                             </p>
                                         </div>
                                     </div>
@@ -92,7 +99,6 @@
             @endisset
         </div>
 
-   
         <div class="space-y-6">
             <div class="bg-gray-900 border border-gray-800 rounded-lg p-5 text-white">
                 <div class="flex items-center space-x-3 mb-4 pb-3 border-b border-gray-800">
@@ -124,7 +130,6 @@
                 </div>
             </div>
         </div>
-
     </div>
 </div>
 @endsection

@@ -17,6 +17,7 @@
             <ul class="nav-links">
                 <li><a href="{{ route('home') }}">Inicio</a></li>
                 <li><a href="{{ route('matches.public') }}">Partidos</a></li>
+                <li><a href="{{ route('calendar.public') }}">Calendario</a></li>
                 <li><a href="{{ route('standings.index') }}" class="active">Clasificación</a></li>
             </ul>
         </nav>
@@ -27,7 +28,7 @@
             <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 16px;">
                 <h3 class="section-header-title" style="margin: 0;">Tabla de Posiciones Oficial (Reglas FIBA)</h3>
 
-                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
                     @foreach(['todos' => 'Todos', 'mayores' => 'Mayores', 'u19' => 'U19', 'u14' => 'U14'] as $key => $label)
                         <a href="{{ route('standings.index', ['categoria' => $key]) }}"
                            style="padding: 6px 14px; border-radius: 999px; font-size: 0.85rem; text-decoration: none; font-weight: 600;
@@ -35,6 +36,16 @@
                             {{ $label }}
                         </a>
                     @endforeach
+
+                    <a href="{{ route('standings.print', ['categoria' => $categoria ?? 'todos']) }}"
+                       target="_blank"
+                       style="padding: 6px 14px; border-radius: 8px; font-size: 0.85rem; text-decoration: none; font-weight: 700; background: #334155; color: #f8fafc; border: 1px solid #475569;">
+                        Vista Imprimible
+                    </a>
+                    <a href="{{ route('standings.pdf', ['categoria' => $categoria ?? 'todos']) }}"
+                       style="padding: 6px 14px; border-radius: 8px; font-size: 0.85rem; text-decoration: none; font-weight: 700; background: #ea580c; color: #ffffff;">
+                        Descargar PDF
+                    </a>
                 </div>
             </div>
 
@@ -87,7 +98,7 @@
     </main>
 
     <footer class="site-footer">
-        <p>&copy; 2026 Liga Distrital de Basketball Abancay - F.D.P.B. Todos los derechos reservados.</p>
+        <p>© 2026 Liga Distrital de Basketball Abancay - F.D.P.B. Todos los derechos reservados.</p>
     </footer>
 </body>
 </html>

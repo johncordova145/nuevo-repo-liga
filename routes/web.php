@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 
 use App\Http\Controllers\PublicController;
 use App\Http\Controllers\StandingController;
+use App\Http\Controllers\ReportExportController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\TeamController;
 use App\Http\Controllers\Admin\PlayerController;
@@ -24,6 +25,12 @@ Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login']);
 Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
 Route::post('/register', [AuthController::class, 'register']);
+
+// [HU-08] Exportación PDF y Vista Imprimible de Posiciones y Calendario
+Route::get('/tabla-posiciones/imprimir', [ReportExportController::class, 'standingsPrint'])->name('standings.print');
+Route::get('/tabla-posiciones/pdf', [ReportExportController::class, 'standingsPdf'])->name('standings.pdf');
+Route::get('/calendario/imprimir', [ReportExportController::class, 'calendarPrint'])->name('calendar.print');
+Route::get('/calendario/pdf', [ReportExportController::class, 'calendarPdf'])->name('calendar.pdf');
 
 Route::prefix('admin')->name('admin.')->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
@@ -50,14 +57,13 @@ Route::post('/logout', function (Request $request) {
     return redirect('/');
 })->name('logout');
 
-
 // [HU-02] Playoffs y Clasificación Macrorregional
-Route::get("/playoffs", [\App\Http\Controllers\PlayoffPublicController::class, "index"])->name("playoffs.public");
-Route::prefix("admin")->name("admin.")->group(function () {
-    Route::get("/playoffs", [\App\Http\Controllers\Admin\PlayoffController::class, "index"])->name("playoffs.index");
-    Route::post("/playoffs/generate", [\App\Http\Controllers\Admin\PlayoffController::class, "generate"])->name("playoffs.generate");
-    Route::put("/playoffs/{playoffMatch}", [\App\Http\Controllers\Admin\PlayoffController::class, "update"])->name("playoffs.update");
-    Route::delete("/playoffs/reset", [\App\Http\Controllers\Admin\PlayoffController::class, "reset"])->name("playoffs.reset");
+Route::get('/playoffs', [\App\Http\Controllers\PlayoffPublicController::class, 'index'])->name('playoffs.public');
+Route::prefix('admin')->name('admin.')->group(function () {
+    Route::get('/playoffs', [\App\Http\Controllers\Admin\PlayoffController::class, 'index'])->name('playoffs.index');
+    Route::post('/playoffs/generate', [\App\Http\Controllers\Admin\PlayoffController::class, 'generate'])->name('playoffs.generate');
+    Route::put('/playoffs/{playoffMatch}', [\App\Http\Controllers\Admin\PlayoffController::class, 'update'])->name('playoffs.update');
+    Route::delete('/playoffs/reset', [\App\Http\Controllers\Admin\PlayoffController::class, 'reset'])->name('playoffs.reset');
 });
 
 // [HU-03] Gestión de plantilla de jugadores (Roster) por equipo
@@ -68,4 +74,12 @@ Route::prefix('admin')->name('admin.')->group(function () {
     Route::post('/teams/{team}/roster', [\App\Http\Controllers\Admin\TeamRosterController::class, 'store'])->name('teams.roster.store');
     Route::put('/teams/{team}/roster/{player}', [\App\Http\Controllers\Admin\TeamRosterController::class, 'update'])->name('teams.roster.update');
     Route::delete('/teams/{team}/roster/{player}', [\App\Http\Controllers\Admin\TeamRosterController::class, 'destroy'])->name('teams.roster.destroy');
+});
+
+// [HU-04] Registro de estadísticas individuales por partido
+Route::prefix('admin')->name('admin.')->group(function () {
+    Route::get('matches/{match}/stats', [\App\Http\Controllers\Admin\MatchStatsController::class, 'edit'])
+        ->name('matches.stats.edit');
+    Route::put('matches/{match}/stats', [\App\Http\Controllers\Admin\MatchStatsController::class, 'update'])
+        ->name('matches.stats.update');
 });
