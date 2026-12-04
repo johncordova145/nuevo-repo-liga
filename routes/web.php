@@ -59,3 +59,13 @@ Route::prefix("admin")->name("admin.")->group(function () {
     Route::put("/playoffs/{playoffMatch}", [\App\Http\Controllers\Admin\PlayoffController::class, "update"])->name("playoffs.update");
     Route::delete("/playoffs/reset", [\App\Http\Controllers\Admin\PlayoffController::class, "reset"])->name("playoffs.reset");
 });
+
+// [HU-03] Gestión de plantilla de jugadores (Roster) por equipo
+Route::get('/equipos', [\App\Http\Controllers\TeamPublicController::class, 'index'])->name('teams.public.index');
+Route::get('/equipos/{team}', [\App\Http\Controllers\TeamPublicController::class, 'show'])->name('teams.public.show');
+Route::prefix('admin')->name('admin.')->group(function () {
+    Route::get('/teams/{team}/roster', [\App\Http\Controllers\Admin\TeamRosterController::class, 'index'])->name('teams.roster');
+    Route::post('/teams/{team}/roster', [\App\Http\Controllers\Admin\TeamRosterController::class, 'store'])->name('teams.roster.store');
+    Route::put('/teams/{team}/roster/{player}', [\App\Http\Controllers\Admin\TeamRosterController::class, 'update'])->name('teams.roster.update');
+    Route::delete('/teams/{team}/roster/{player}', [\App\Http\Controllers\Admin\TeamRosterController::class, 'destroy'])->name('teams.roster.destroy');
+});
