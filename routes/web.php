@@ -13,11 +13,13 @@ use App\Http\Controllers\Admin\PlayerController;
 use App\Http\Controllers\Admin\MatchController;
 use App\Http\Controllers\Admin\NewsController as AdminNewsController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\LeaderController;
 
 Route::get('/', [PublicController::class, 'home'])->name('home');
 Route::get('/partidos', [PublicController::class, 'matches'])->name('matches.public');
 Route::get('/calendario', [PublicController::class, 'calendar'])->name('calendar.public');
 Route::get('/ranking', [StandingController::class, 'index'])->name('ranking.public');
+Route::get('/lideres', [LeaderController::class, 'index'])->name('leaders.public');
 Route::get('/tabla-posiciones', [StandingController::class, 'index'])->name('standings.index');
 Route::get('/noticias', [PublicController::class, 'index'])->name('news.index');
 Route::get('/noticias/{slug}', [PublicController::class, 'show'])->name('news.show');
