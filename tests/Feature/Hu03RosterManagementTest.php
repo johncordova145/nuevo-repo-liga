@@ -12,6 +12,17 @@ class Hu03RosterManagementTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $admin = \App\Models\User::firstOrCreate(
+            ['email' => 'admin.test@liga.pe'],
+            ['name' => 'Admin Test', 'password' => bcrypt('password'), 'role' => 'admin']
+        );
+        $this->actingAs($admin);
+    }
+
+
     private function createTeam(string $name, string $code): Team
     {
         return Team::create([

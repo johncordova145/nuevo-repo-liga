@@ -12,7 +12,7 @@
         </a>
     </div>
 
-    <div class="bg-slate-900 border border-slate-800 rounded-xl shadow-lg overflow-hidden">
+    <div class="figma-glass-card border border-slate-800 rounded-xl shadow-lg overflow-hidden">
         <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse">
                 <thead>

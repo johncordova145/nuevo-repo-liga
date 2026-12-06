@@ -14,7 +14,7 @@
     </div>
 
     
-    <div class="bg-slate-900 border border-slate-800 rounded-xl shadow-xl p-6 sm:p-8">
+    <div class="figma-glass-card border border-slate-800 rounded-xl shadow-xl p-6 sm:p-8">
         <form action="{{ route('admin.players.store') }}" method="POST">
             @csrf
         @if ($errors->any())

@@ -1,4 +1,4 @@
-<div class="p-4 rounded-xl bg-slate-900 border {{ $match->status === 'finished' ? 'border-emerald-500/60' : 'border-slate-700' }}">
+<div class="p-4 rounded-xl figma-glass-card border {{ $match->status === 'finished' ? 'border-emerald-500/60' : 'border-slate-700' }}">
     <div class="flex items-center justify-between mb-3">
         <span class="text-xs font-bold uppercase tracking-wider text-yellow-400">{{ $title }}</span>
         <span class="px-2 py-0.5 rounded text-xs font-semibold
