@@ -17,7 +17,7 @@
             </p>
         </div>
 
-        <div class="bg-slate-900 border border-slate-800 rounded-xl px-5 py-3 flex items-center gap-4 shadow">
+        <div class="figma-glass-card border border-slate-800 rounded-xl px-5 py-3 flex items-center gap-4 shadow">
             <div class="text-right">
                 <span class="block text-xs uppercase tracking-wider text-gray-400">Local</span>
                 <span class="font-bold text-white">{{ $match->homeTeam->name }}</span>
@@ -72,7 +72,7 @@
     @endphp
 
     @if ($totalPlayers === 0)
-        <div class="bg-slate-900 border border-slate-800 rounded-xl p-8 text-center text-gray-400">
+        <div class="figma-glass-card border border-slate-800 rounded-xl p-8 text-center text-gray-400">
             Ninguno de los dos equipos tiene jugadores registrados en su plantilla. Registra jugadores primero para poder llenar la planilla.
         </div>
     @else
@@ -85,7 +85,7 @@
                     ['side' => 'home', 'label' => 'Local', 'team' => $match->homeTeam, 'players' => $homePlayers, 'score' => $match->home_score, 'sum' => $homePointsSum, 'differs' => $homeDiffers],
                     ['side' => 'away', 'label' => 'Visitante', 'team' => $match->awayTeam, 'players' => $awayPlayers, 'score' => $match->away_score, 'sum' => $awayPointsSum, 'differs' => $awayDiffers],
                 ] as $panel)
-                    <div class="bg-slate-900 border border-slate-800 rounded-xl shadow-lg overflow-hidden flex flex-col"
+                    <div class="figma-glass-card border border-slate-800 rounded-xl shadow-lg overflow-hidden flex flex-col"
                          data-team-panel="{{ $panel['side'] }}"
                          data-final-score="{{ $panel['score'] ?? '' }}">
                         <div class="px-5 py-4 bg-slate-950/60 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
@@ -98,7 +98,7 @@
                             <div class="text-right text-sm">
                                 <span class="text-gray-400">Marcador final:</span>
                                 <span class="ml-1 font-bold text-white">{{ $panel['score'] ?? '—' }}</span>
-                                <span class="mx-1.5 text-slate-600">|</span>
+                                <span class="mx-1.5 text-[#E0C7BB]">|</span>
                                 <span class="text-gray-400">Suma PTS:</span>
                                 <span class="ml-1 font-bold text-yellow-400" data-sum-pts="{{ $panel['side'] }}">{{ $panel['sum'] }}</span>
                             </div>
@@ -212,7 +212,7 @@
                 @endforeach
             </div>
 
-            <div class="mt-6 flex flex-wrap items-center justify-between gap-4 bg-slate-900 border border-slate-800 rounded-xl px-5 py-4">
+            <div class="mt-6 flex flex-wrap items-center justify-between gap-4 figma-glass-card border border-slate-800 rounded-xl px-5 py-4">
                 <p class="text-xs text-gray-400">
                     Valores permitidos: enteros ≥ 0 para PTS, REB y AST; máximo 5 faltas por jugador.
                 </p>

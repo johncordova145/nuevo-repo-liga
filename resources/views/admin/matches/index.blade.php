@@ -34,7 +34,7 @@
         </div>
     @endif
 
-    <div class="bg-slate-900 border border-slate-800 rounded-xl shadow-lg overflow-hidden">
+    <div class="figma-glass-card border border-slate-800 rounded-xl shadow-lg overflow-hidden">
         <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse">
                 <thead>
@@ -107,7 +107,7 @@
                                     </a>
                                 @else
                                     <span title="Disponible solo en partidos finalizados"
-                                          class="inline-block bg-slate-800 text-slate-500 px-3 py-1 rounded text-xs font-semibold cursor-not-allowed">
+                                          class="inline-block bg-slate-800 text-[#BEAEAA] px-3 py-1 rounded text-xs font-semibold cursor-not-allowed">
                                         Planilla
                                     </span>
                                 @endif
@@ -138,7 +138,7 @@
 
 <!-- Modal Registrar Resultado (HU-01) -->
 <div id="resultModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 px-4">
-    <div class="bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
+    <div class="figma-glass-card border border-slate-700 rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
         <div class="flex items-center justify-between px-6 py-4 bg-slate-950 border-b border-slate-800">
             <h3 class="text-lg font-bold text-white">Registrar Resultado</h3>
             <button type="button" onclick="closeResultModal()" class="text-gray-400 hover:text-white text-xl leading-none">&times;</button>
@@ -161,7 +161,7 @@
                     </div>
                     <p id="modal_home_name" class="text-sm font-semibold text-white truncate mb-3">Local</p>
                     <input type="number" name="home_score" id="modal_home_score" min="0" required
-                        class="w-20 mx-auto text-center text-xl font-bold bg-slate-900 border border-slate-700 rounded-lg py-2 text-yellow-400 focus:border-yellow-500 focus:outline-none">
+                        class="w-20 mx-auto text-center text-xl font-bold figma-glass-card border border-slate-700 rounded-lg py-2 text-yellow-400 focus:border-yellow-500 focus:outline-none">
                 </div>
 
                 <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-4">
@@ -170,7 +170,7 @@
                     </div>
                     <p id="modal_away_name" class="text-sm font-semibold text-white truncate mb-3">Visitante</p>
                     <input type="number" name="away_score" id="modal_away_score" min="0" required
-                        class="w-20 mx-auto text-center text-xl font-bold bg-slate-900 border border-slate-700 rounded-lg py-2 text-yellow-400 focus:border-yellow-500 focus:outline-none">
+                        class="w-20 mx-auto text-center text-xl font-bold figma-glass-card border border-slate-700 rounded-lg py-2 text-yellow-400 focus:border-yellow-500 focus:outline-none">
                 </div>
             </div>
 
