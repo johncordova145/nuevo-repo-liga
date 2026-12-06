@@ -8,7 +8,7 @@
             <p class="text-sm text-gray-400 mt-1">Administra los permisos de acceso al sistema (Administrador, Planillero y Aficionado).</p>
         </div>
         <div class="flex items-center gap-2 text-xs">
-            <span class="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-gray-300">
+            <span class="px-3 py-1.5 rounded-lg figma-glass-card border border-slate-800 text-gray-300">
                 Total registrados: <strong class="text-yellow-400">{{ $users->count() }}</strong>
             </span>
         </div>
@@ -24,7 +24,7 @@
         </div>
     @endif
 
-    <div class="bg-slate-900 border border-slate-800 rounded-xl shadow-lg overflow-hidden">
+    <div class="figma-glass-card border border-slate-800 rounded-xl shadow-lg overflow-hidden">
         <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse">
                 <thead>
