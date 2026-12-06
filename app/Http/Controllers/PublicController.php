@@ -132,21 +132,53 @@ class PublicController extends Controller
         return view('public.ranking', compact('panels', 'active'));
     }
 
-    public function calendar(Request $request): View
+   public function calendar(Request $request): View
     {
         $month = $this->parseMonth($request->query('mes'));
 
-        $days = GameMatch::with(['homeTeam', 'awayTeam'])
+        $query = GameMatch::with(['homeTeam', 'awayTeam'])
             ->whereBetween('played_at', [$month->copy()->startOfMonth(), $month->copy()->endOfMonth()])
-            ->orderBy('played_at')
-            ->get()
-            ->groupBy(fn ($m) => $m->played_at->toDateString());
+            ->orderBy('played_at');
+
+        if ($request->filled('team_id')) {
+            $teamId = $request->query('team_id');
+            $query->where(function ($q) use ($teamId) {
+                $q->where('home_team_id', $teamId)
+                  ->orWhere('away_team_id', $teamId);
+            });
+        }
+
+        if ($request->filled('categoria')) {
+            $category = $request->query('categoria');
+            $query->whereHas('homeTeam', fn ($q) => $q->where('category', $category));
+        }
+
+        if ($request->filled('status')) {
+            $query->where('status', $request->query('status'));
+        }
+
+        if ($request->filled('stage')) {
+            $query->where('stage', $request->query('stage'));
+        }
+
+        $matches = $query->get();
+        $days = $matches->groupBy(fn ($m) => $m->played_at->toDateString());
+
+        $teams = Team::orderBy('name')->get();
+        $categories = Team::CATEGORIES;
+        $statuses = GameMatch::STATUSES;
+        $stages = GameMatch::whereNotNull('stage')->distinct()->orderBy('stage')->pluck('stage');
 
         return view('public.calendar', [
             'month' => $month,
             'prev' => $month->copy()->subMonth()->format('Y-m'),
             'next' => $month->copy()->addMonth()->format('Y-m'),
             'days' => $days,
+            'matches' => $matches,
+            'teams' => $teams,
+            'categories' => $categories,
+            'statuses' => $statuses,
+            'stages' => $stages,
         ]);
     }
 

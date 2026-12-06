@@ -47,12 +47,12 @@
         <div class="mb-6 p-5 rounded-xl bg-gradient-to-r from-yellow-500/20 via-amber-500/15 to-slate-900 border border-yellow-400">
             <div class="text-xs uppercase tracking-wider text-yellow-400 font-bold mb-1">Representantes Clasificados al Torneo Macrorregional</div>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-2">
-                <div class="p-3 rounded-lg bg-slate-900/90 border border-yellow-500/60">
+                <div class="p-3 rounded-lg figma-glass-card/90 border border-yellow-500/60">
                     <span class="text-xs font-bold text-yellow-400">CAMPEÓN DISTRITAL (CUPO 1 MACRORREGIONAL)</span>
                     <div class="text-xl font-extrabold text-white mt-1">{{ $champion->name }}</div>
                 </div>
                 @if($runnerUp)
-                    <div class="p-3 rounded-lg bg-slate-900/90 border border-slate-600">
+                    <div class="p-3 rounded-lg figma-glass-card/90 border border-slate-600">
                         <span class="text-xs font-bold text-sky-400">SUBCAMPEÓN DISTRITAL (CUPO 2 MACRORREGIONAL)</span>
                         <div class="text-xl font-extrabold text-white mt-1">{{ $runnerUp->name }}</div>
                     </div>
@@ -61,7 +61,7 @@
         </div>
     @endif
 
-    <div class="mb-6 p-4 rounded-xl bg-slate-900 border border-slate-800">
+    <div class="mb-6 p-4 rounded-xl figma-glass-card border border-slate-800">
         <h2 class="text-sm font-bold uppercase tracking-wider text-gray-400 mb-3">Clasificados actuales según Tabla FIBA</h2>
         <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
             @foreach($topSeeds as $idx => $seedTeam)
@@ -76,7 +76,7 @@
     </div>
 
     @if($semifinals->isEmpty())
-        <div class="p-8 text-center rounded-xl bg-slate-900 border border-dashed border-slate-700 text-gray-400">
+        <div class="p-8 text-center rounded-xl figma-glass-card border border-dashed border-slate-700 text-gray-400">
             Aún no se han generado las llaves eliminatorias. Haz clic en <strong class="text-yellow-400">Generar Llaves (Top 4 FIBA)</strong> para crear los cruces 1° vs 4° y 2° vs 3°.
         </div>
     @else

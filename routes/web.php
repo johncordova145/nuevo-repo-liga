@@ -1,6 +1,12 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
+
+
+
+
+
+
+use App\Http\Controllers\Admin\UserController;use App\Http\Controllers\Admin\PlayoffController;use App\Http\Controllers\Admin\MatchStatsController;use App\Http\Controllers\Admin\TeamRosterController;use App\Http\Controllers\TeamPublicController;use App\Http\Controllers\PlayoffPublicController;use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
 
@@ -32,23 +38,8 @@ Route::get('/tabla-posiciones/pdf', [ReportExportController::class, 'standingsPd
 Route::get('/calendario/imprimir', [ReportExportController::class, 'calendarPrint'])->name('calendar.print');
 Route::get('/calendario/pdf', [ReportExportController::class, 'calendarPdf'])->name('calendar.pdf');
 
-Route::prefix('admin')->name('admin.')->group(function () {
-    Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
-    Route::resource('teams', TeamController::class);
 
-    Route::get('players/template', [PlayerController::class, 'downloadTemplate'])->name('players.template');
-    Route::post('players/import', [PlayerController::class, 'importCsv'])->name('players.import');
-    Route::resource('players', PlayerController::class);
 
-    Route::resource('matches', MatchController::class);
-    Route::resource('news', AdminNewsController::class);
-
-    Route::middleware(['auth'])->group(function () {
-        Route::get('/dashboard-alt', [AdminNewsController::class, 'dashboard'])
-            ->name('dashboard.alt')
-            ->middleware('can:admin');
-    });
-});
 
 Route::post('/logout', function (Request $request) {
     Auth::logout();
@@ -59,27 +50,51 @@ Route::post('/logout', function (Request $request) {
 
 // [HU-02] Playoffs y Clasificación Macrorregional
 Route::get('/playoffs', [\App\Http\Controllers\PlayoffPublicController::class, 'index'])->name('playoffs.public');
-Route::prefix('admin')->name('admin.')->group(function () {
-    Route::get('/playoffs', [\App\Http\Controllers\Admin\PlayoffController::class, 'index'])->name('playoffs.index');
-    Route::post('/playoffs/generate', [\App\Http\Controllers\Admin\PlayoffController::class, 'generate'])->name('playoffs.generate');
-    Route::put('/playoffs/{playoffMatch}', [\App\Http\Controllers\Admin\PlayoffController::class, 'update'])->name('playoffs.update');
-    Route::delete('/playoffs/reset', [\App\Http\Controllers\Admin\PlayoffController::class, 'reset'])->name('playoffs.reset');
-});
+
+
 
 // [HU-03] Gestión de plantilla de jugadores (Roster) por equipo
 Route::get('/equipos', [\App\Http\Controllers\TeamPublicController::class, 'index'])->name('teams.public.index');
 Route::get('/equipos/{team}', [\App\Http\Controllers\TeamPublicController::class, 'show'])->name('teams.public.show');
-Route::prefix('admin')->name('admin.')->group(function () {
-    Route::get('/teams/{team}/roster', [\App\Http\Controllers\Admin\TeamRosterController::class, 'index'])->name('teams.roster');
-    Route::post('/teams/{team}/roster', [\App\Http\Controllers\Admin\TeamRosterController::class, 'store'])->name('teams.roster.store');
-    Route::put('/teams/{team}/roster/{player}', [\App\Http\Controllers\Admin\TeamRosterController::class, 'update'])->name('teams.roster.update');
-    Route::delete('/teams/{team}/roster/{player}', [\App\Http\Controllers\Admin\TeamRosterController::class, 'destroy'])->name('teams.roster.destroy');
-});
+
+
 
 // [HU-04] Registro de estadísticas individuales por partido
-Route::prefix('admin')->name('admin.')->group(function () {
-    Route::get('matches/{match}/stats', [\App\Http\Controllers\Admin\MatchStatsController::class, 'edit'])
-        ->name('matches.stats.edit');
-    Route::put('matches/{match}/stats', [\App\Http\Controllers\Admin\MatchStatsController::class, 'update'])
-        ->name('matches.stats.update');
+
+// Rutas administrativas protegidas por roles (HU-07 / HU-11 / HU-12)
+Route::middleware(['auth', 'role:admin,planillero'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+
+    // Jugadores e importación CSV [HU-10]
+    Route::get('players/template', [PlayerController::class, 'downloadTemplate'])->name('players.template');
+    Route::post('players/import', [PlayerController::class, 'importCsv'])->name('players.import');
+    Route::resource('players', PlayerController::class);
+
+    // Partidos [HU-01] y Estadísticas individuales por partido [HU-04]
+    Route::resource('matches', MatchController::class);
+    Route::get('matches/{match}/stats', [MatchStatsController::class, 'edit'])->name('matches.stats.edit');
+    Route::put('matches/{match}/stats', [MatchStatsController::class, 'update'])->name('matches.stats.update');
+});
+
+Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
+    // Equipos y Plantillas / Roster [HU-03]
+    Route::resource('teams', TeamController::class);
+    Route::get('teams/{team}/roster', [TeamRosterController::class, 'index'])->name('teams.roster');
+    Route::post('teams/{team}/roster', [TeamRosterController::class, 'store'])->name('teams.roster.store');
+    Route::put('teams/{team}/roster/{player}', [TeamRosterController::class, 'update'])->name('teams.roster.update');
+    Route::delete('teams/{team}/roster/{player}', [TeamRosterController::class, 'destroy'])->name('teams.roster.destroy');
+
+    // Playoffs y Macrorregional [HU-02]
+    Route::get('playoffs', [PlayoffController::class, 'index'])->name('playoffs.index');
+    Route::post('playoffs/generate', [PlayoffController::class, 'generate'])->name('playoffs.generate');
+    Route::put('playoffs/{playoffMatch}', [PlayoffController::class, 'update'])->name('playoffs.update');
+    Route::delete('playoffs/reset', [PlayoffController::class, 'reset'])->name('playoffs.reset');
+
+    // Noticias [HU-03]
+    Route::resource('news', AdminNewsController::class);
+    Route::get('dashboard-alt', [AdminNewsController::class, 'dashboard'])->name('dashboard.alt');
+
+    // Gestión de Usuarios y Roles [HU-07]
+    Route::get('usuarios', [UserController::class, 'index'])->name('users.index');
+    Route::patch('usuarios/{user}/rol', [UserController::class, 'updateRole'])->name('users.updateRole');
 });

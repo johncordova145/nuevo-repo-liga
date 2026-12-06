@@ -14,6 +14,22 @@ class Hu04MatchStatsTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $user = \App\Models\User::firstOrCreate(
+            ['email' => 'admin.stats@liga.test'],
+            [
+                'name' => 'Admin Stats',
+                'password' => bcrypt('Admin1234!'),
+                'role' => 'admin',
+            ]
+        );
+
+        $this->actingAs($user);
+    }
+
     private function createTeamsAndPlayers(): array
     {
         $home = Team::create([
