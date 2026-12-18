@@ -127,8 +127,8 @@
                                         <span class="pointer-events-none absolute -left-[18px] top-1/2 w-[12px] h-[1.3px] bg-[#776760]"></span>
                                         Estadísticas
                                     </a>
-                                    <a href="{{ route('admin.dashboard') }}#progreso-campeonato"
-                                       class="relative text-[14px] leading-[17px] text-[#BEAEAA] hover:text-[#FFF2E9] transition-colors">
+                                    <a href="{{ route('admin.dashboard.metrics') }}"
+                                       class="relative text-[14px] leading-[17px] transition-colors {{ request()->routeIs('admin.dashboard.metrics') ? 'text-[#E47935] font-semibold' : 'text-[#BEAEAA] hover:text-[#FFF2E9]' }}">
                                         <span class="pointer-events-none absolute -left-[18px] top-1/2 w-[12px] h-[1.3px] bg-[#776760]"></span>
                                         Métricas
                                     </a>

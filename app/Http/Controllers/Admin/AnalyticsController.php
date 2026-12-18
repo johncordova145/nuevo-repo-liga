@@ -210,4 +210,99 @@ class AnalyticsController extends Controller
             'teamPerformance' => $teamPerformance,
         ]);
     }
+
+    public function metrics(): View
+    {
+        $finishedMatches = GameMatch::with(['homeTeam', 'awayTeam', 'playerStats'])->finished()->get();
+        $finishedCount = $finishedMatches->count();
+
+        $totalCombinedPoints = $finishedMatches->sum(fn ($m) => (int) ($m->home_score ?? 0) + (int) ($m->away_score ?? 0));
+        $avgPointsPerMatch = $finishedCount > 0 ? round($totalCombinedPoints / $finishedCount, 1) : 0.0;
+
+        $totalMargin = $finishedMatches->sum(fn ($m) => abs((int) ($m->home_score ?? 0) - (int) ($m->away_score ?? 0)));
+        $avgMargin = $finishedCount > 0 ? round($totalMargin / $finishedCount, 1) : 0.0;
+
+        $highestScoringMatch = $finishedMatches
+            ->sortByDesc(fn ($m) => (int) ($m->home_score ?? 0) + (int) ($m->away_score ?? 0))
+            ->first();
+
+        // Consistencia planilla vs marcador oficial
+        $matchesWithStats = $finishedMatches->filter(fn ($m) => $m->playerStats->isNotEmpty());
+        $consistentMatches = $matchesWithStats->filter(function (GameMatch $m) {
+            $homePts = $m->playerStats->where('team_id', $m->home_team_id)->sum('points');
+            $awayPts = $m->playerStats->where('team_id', $m->away_team_id)->sum('points');
+
+            return $homePts === (int) $m->home_score && $awayPts === (int) $m->away_score;
+        })->count();
+
+        $consistencyRate = $matchesWithStats->count() > 0
+            ? round(($consistentMatches / $matchesWithStats->count()) * 100, 1)
+            : 100.0;
+
+        // Completitud de fichas de jugadores y distribución por posición FIBA
+        $players = Player::all();
+        $playersCount = $players->count();
+
+        $withHeight = $players->whereNotNull('height_cm')->count();
+        $withBirthdate = $players->whereNotNull('birthdate')->count();
+        $withPhoto = $players->filter(fn ($p) => !empty($p->photo_path))->count();
+
+        $profileCompleteness = $playersCount > 0
+            ? round((($withHeight + $withBirthdate + $withPhoto) / ($playersCount * 3)) * 100, 1)
+            : 0.0;
+
+        $positionDistribution = collect(Player::POSITIONS)->map(function (string $label, string $key) use ($players, $playersCount) {
+            $count = $players->where('position', $key)->count();
+
+            return [
+                'label' => $label,
+                'count' => $count,
+                'pct'   => $playersCount > 0 ? round(($count / $playersCount) * 100, 1) : 0.0,
+            ];
+        })->values();
+
+        // Disciplina y volumen de estadísticas
+        $allStats = PlayerMatchStat::all();
+        $statsRowsCount = $allStats->count();
+        $avgFoulsPerEntry = $statsRowsCount > 0 ? round($allStats->avg('fouls'), 2) : 0.0;
+        $foulOutCount = $allStats->where('fouls', '>=', 5)->count();
+
+        // Actividad mensual de partidos
+        $monthlyActivity = GameMatch::whereNotNull('played_at')
+            ->orderBy('played_at')
+            ->get()
+            ->groupBy(fn ($m) => $m->played_at->format('Y-m'))
+            ->map(function ($group, $ym) {
+                return [
+                    'month'     => \Carbon\Carbon::createFromFormat('Y-m', $ym)->translatedFormat('F Y'),
+                    'total'     => $group->count(),
+                    'finished'  => $group->where('status', GameMatch::FINISHED)->count(),
+                    'scheduled' => $group->where('status', GameMatch::SCHEDULED)->count(),
+                ];
+            })
+            ->values();
+
+        $usersByRole = User::select('role')->get()->groupBy('role')->map->count();
+
+        return view('admin.analytics.metrics', [
+            'finishedCount'        => $finishedCount,
+            'avgPointsPerMatch'    => $avgPointsPerMatch,
+            'avgMargin'            => $avgMargin,
+            'highestScoringMatch'  => $highestScoringMatch,
+            'matchesWithStatsCount'=> $matchesWithStats->count(),
+            'consistentMatches'    => $consistentMatches,
+            'consistencyRate'      => $consistencyRate,
+            'playersCount'         => $playersCount,
+            'profileCompleteness'  => $profileCompleteness,
+            'withHeight'           => $withHeight,
+            'withBirthdate'        => $withBirthdate,
+            'withPhoto'            => $withPhoto,
+            'positionDistribution' => $positionDistribution,
+            'statsRowsCount'       => $statsRowsCount,
+            'avgFoulsPerEntry'     => $avgFoulsPerEntry,
+            'foulOutCount'         => $foulOutCount,
+            'monthlyActivity'      => $monthlyActivity,
+            'usersByRole'          => $usersByRole,
+        ]);
+    }
 }

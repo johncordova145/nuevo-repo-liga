@@ -94,4 +94,67 @@ class AdminAnalyticsTest extends TestCase
         $response->assertSee('28 pts');
         $response->assertSee('Guerreros Hombres');
     }
+
+    public function test_metricas_calcula_promedios_consistencia_y_posiciones(): void
+    {
+        $admin = $this->createUserWithRole('admin');
+        $teamA = Team::create(['name' => 'Ampay Club', 'code' => 'AC1', 'category' => 'femenino', 'city' => 'Abancay']);
+        $teamB = Team::create(['name' => 'Micaela Club', 'code' => 'MC1', 'category' => 'femenino', 'city' => 'Abancay']);
+
+        $p1 = Player::create([
+            'team_id'       => $teamA->id,
+            'first_name'    => 'Lucia',
+            'last_name'     => 'Vega',
+            'jersey_number' => 10,
+            'position'      => 'alero',
+            'height_cm'     => 174,
+            'birthdate'     => '2004-05-10',
+        ]);
+
+        $p2 = Player::create([
+            'team_id'       => $teamB->id,
+            'first_name'    => 'Sofia',
+            'last_name'     => 'Diaz',
+            'jersey_number' => 12,
+            'position'      => 'pivot',
+        ]);
+
+        $match = GameMatch::create([
+            'home_team_id' => $teamA->id,
+            'away_team_id' => $teamB->id,
+            'played_at'    => '2026-11-18 19:00:00',
+            'status'       => GameMatch::FINISHED,
+            'home_score'   => 60,
+            'away_score'   => 50,
+        ]);
+
+        PlayerMatchStat::create([
+            'game_match_id' => $match->id,
+            'player_id'     => $p1->id,
+            'team_id'       => $teamA->id,
+            'points'        => 60,
+            'rebounds'      => 10,
+            'assists'       => 5,
+            'fouls'         => 5,
+        ]);
+
+        PlayerMatchStat::create([
+            'game_match_id' => $match->id,
+            'player_id'     => $p2->id,
+            'team_id'       => $teamB->id,
+            'points'        => 50,
+            'rebounds'      => 8,
+            'assists'       => 3,
+            'fouls'         => 3,
+        ]);
+
+        $response = $this->actingAs($admin)->get(route('admin.dashboard.metrics'));
+
+        $response->assertOk();
+        $response->assertSee('Métricas Operativas y de Calidad de Datos');
+        $response->assertSee('110');
+        $response->assertSee('100%');
+        $response->assertSee('Alero');
+        $response->assertSee('Pívot');
+    }
 }
