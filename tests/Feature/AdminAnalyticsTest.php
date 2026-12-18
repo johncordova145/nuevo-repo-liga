@@ -8,6 +8,7 @@ use App\Models\PlayerMatchStat;
 use App\Models\Team;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
 class AdminAnalyticsTest extends TestCase
@@ -16,7 +17,13 @@ class AdminAnalyticsTest extends TestCase
 
     private function createUserWithRole(string $role): User
     {
-        $user = User::factory()->create();
+        static $seq = 1;
+        $user = User::create([
+            'name'     => 'Test ' . ucfirst($role) . ' ' . $seq,
+            'email'    => "{$role}{$seq}@ligaabancay.test",
+            'password' => Hash::make('password123'),
+        ]);
+        $seq++;
         $user->role = $role;
         $user->save();
 

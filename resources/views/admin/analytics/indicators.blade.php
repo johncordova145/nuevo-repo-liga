@@ -134,7 +134,7 @@
                 <div class="flex items-center justify-between gap-3 py-2.5 border-b border-white/10 last:border-0 text-sm">
                     <div>
                         <p class="font-medium text-[#FFF2E9]">{{ $team->name }}</p>
-                        <p class="text-xs text-[#BEAEAA]">Categoría: {{ Team::CATEGORIES[$team->category] ?? ucfirst((string) $team->category) }}</p>
+                        <p class="text-xs text-[#BEAEAA]">Categoría: {{ $categories[$team->category] ?? ucfirst((string) $team->category) }}</p>
                     </div>
                     <span class="px-3 py-1 rounded-full bg-[#B84530]/30 border border-[#E38761]/40 text-xs text-[#FFF2E9]">
                         {{ $team->players_count }} / 5 min.
