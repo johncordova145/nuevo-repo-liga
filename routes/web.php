@@ -65,6 +65,7 @@ Route::get('/equipos/{team}', [\App\Http\Controllers\TeamPublicController::class
 Route::middleware(['auth', 'role:admin,planillero'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/indicadores', [\App\Http\Controllers\Admin\AnalyticsController::class, 'indicators'])->name('dashboard.indicators');
+    Route::get('/estadisticas', [\App\Http\Controllers\Admin\AnalyticsController::class, 'statistics'])->name('dashboard.statistics');
 
     // Jugadores e importación CSV [HU-10]
     Route::get('players/template', [PlayerController::class, 'downloadTemplate'])->name('players.template');

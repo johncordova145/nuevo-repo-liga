@@ -51,4 +51,47 @@ class AdminAnalyticsTest extends TestCase
         $response->assertSee('Titanes U19');
         $response->assertSee(route('admin.matches.stats.edit', $match), false);
     }
+
+    public function test_estadisticas_calcula_lideres_individuales_y_balance_de_equipos(): void
+    {
+        $admin = $this->createUserWithRole('admin');
+        $teamA = Team::create(['name' => 'Guerreros Hombres', 'code' => 'GH1', 'category' => 'hombres', 'city' => 'Abancay']);
+        $teamB = Team::create(['name' => 'Andinos Hombres', 'code' => 'AH1', 'category' => 'hombres', 'city' => 'Abancay']);
+
+        $player = Player::create([
+            'team_id'       => $teamA->id,
+            'first_name'    => 'Carlos',
+            'last_name'     => 'Quispe',
+            'jersey_number' => 7,
+            'position'      => 'base',
+            'height_cm'     => 182,
+        ]);
+
+        $match = GameMatch::create([
+            'home_team_id' => $teamA->id,
+            'away_team_id' => $teamB->id,
+            'played_at'    => now()->subDay(),
+            'status'       => GameMatch::FINISHED,
+            'home_score'   => 84,
+            'away_score'   => 72,
+        ]);
+
+        PlayerMatchStat::create([
+            'game_match_id' => $match->id,
+            'player_id'     => $player->id,
+            'team_id'       => $teamA->id,
+            'points'        => 28,
+            'rebounds'      => 9,
+            'assists'       => 6,
+            'fouls'         => 2,
+        ]);
+
+        $response = $this->actingAs($admin)->get(route('admin.dashboard.statistics', ['categoria' => 'hombres']));
+
+        $response->assertOk();
+        $response->assertSee('Estadísticas Deportivas Individuales y por Equipo');
+        $response->assertSee('Carlos Quispe');
+        $response->assertSee('28 pts');
+        $response->assertSee('Guerreros Hombres');
+    }
 }
