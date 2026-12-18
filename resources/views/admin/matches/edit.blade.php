@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 
 @section('content')
-<div class="bg-slate-900 border border-slate-800 rounded-xl shadow-xl p-6 sm:p-8">
+<div class="figma-glass-card border border-slate-800 rounded-xl shadow-xl p-6 sm:p-8">
     <h2 class="text-xl font-bold text-white mb-1">Editar Partido</h2>
     <p class="text-sm text-gray-400 mb-6">Actualiza la información, horarios o marcadores del encuentro.</p>
 

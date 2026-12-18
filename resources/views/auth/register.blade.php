@@ -1,27 +1,25 @@
 @extends('layouts.fiba')
 
+@section('title', 'Crear Cuenta - Liga Distrital de Basketball Abancay')
+
 @section('content')
-<div class="relative min-h-[85vh] flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 bg-slate-950">
-    <div class="absolute inset-0 z-0 opacity-25 bg-cover bg-center" style="background-image: url('{{ asset('images/trophy-bg.jpg') }}');"></div>
-    <div class="absolute inset-0 z-0 bg-gradient-to-t from-slate-950 via-slate-950/80 to-transparent"></div>
-
-    <div class="relative z-10 w-full max-w-md bg-slate-900/95 backdrop-blur-md rounded-3xl p-8 border border-slate-800 shadow-2xl">
-        <div class="mb-4">
-            <a href="{{ url('/') }}" class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-slate-800 text-slate-300 hover:bg-slate-700 transition-colors">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
-            </a>
-        </div>
-
+<div class="min-h-[75vh] flex items-center justify-center px-4 py-12">
+    <div class="w-full max-w-md bg-slate-900/95 border border-slate-800 rounded-2xl shadow-2xl p-8">
         <div class="text-center mb-6">
-            <h2 class="text-xs font-bold uppercase tracking-widest text-orange-500 mb-1">Liga de Básquetbol</h2>
-            <h1 class="text-2xl font-black text-white tracking-wide">Crear una cuenta</h1>
-            <p class="text-xs text-slate-400 mt-1">Regístrate para acceder al sistema</p>
+            <span class="inline-block px-3 py-1 text-xs font-extrabold uppercase tracking-widest rounded-full bg-[#ccff00]/15 text-[#ccff00] mb-2">
+                Registro de Aficionados
+            </span>
+            <h1 class="text-2xl font-black text-white tracking-tight">Crear Cuenta</h1>
+            <p class="text-slate-400 text-sm mt-1">Únete a la comunidad oficial de la liga en Abancay</p>
         </div>
 
-        @if ($errors->any())
-            <div class="mb-6 p-3 bg-amber-500/10 border border-amber-500/30 rounded-xl text-amber-400 text-xs">
-                <p class="font-bold mb-0.5">¡Aviso de registro!</p>
-                <span>{{ $errors->first() }}</span>
+        @if($errors->any())
+            <div class="mb-4 p-3 rounded-lg bg-red-500/15 border border-red-500/40 text-red-300 text-sm">
+                <ul class="list-disc list-inside space-y-1">
+                    @foreach($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
             </div>
         @endif
 
@@ -29,33 +27,51 @@
             @csrf
 
             <div>
-                <input type="text" name="name" value="{{ old('name') }}" required autofocus placeholder="Nombre completo" 
-                    class="w-full px-4 py-3 bg-slate-950/60 border border-slate-800 rounded-xl text-white placeholder-slate-500 text-sm focus:outline-none focus:border-orange-500 focus:ring-1 focus:ring-orange-500 transition-all">
+                <label for="name" class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
+                    Nombre Completo
+                </label>
+                <input id="name" type="text" name="name" value="{{ old('name') }}" required autofocus
+                       placeholder="Ej. Carlos Mendoza"
+                       class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:border-[#ccff00]">
             </div>
 
             <div>
-                <input type="email" name="email" value="{{ old('email') }}" required placeholder="Email" 
-                    class="w-full px-4 py-3 bg-slate-950/60 border border-slate-800 rounded-xl text-white placeholder-slate-500 text-sm focus:outline-none focus:border-orange-500 focus:ring-1 focus:ring-orange-500 transition-all">
+                <label for="email" class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
+                    Correo Electrónico
+                </label>
+                <input id="email" type="email" name="email" value="{{ old('email') }}" required
+                       placeholder="correo@ejemplo.com"
+                       class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:border-[#ccff00]">
             </div>
 
             <div>
-                <input type="password" name="password" required placeholder="Contraseña" 
-                    class="w-full px-4 py-3 bg-slate-950/60 border border-slate-800 rounded-xl text-white placeholder-slate-500 text-sm focus:outline-none focus:border-orange-500 focus:ring-1 focus:ring-orange-500 transition-all">
+                <label for="password" class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
+                    Contraseña (mínimo 8 caracteres)
+                </label>
+                <input id="password" type="password" name="password" required minlength="8"
+                       placeholder="••••••••"
+                       class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:border-[#ccff00]">
             </div>
 
             <div>
-                <input type="password" name="password_confirmation" required placeholder="Confirmar contraseña" 
-                    class="w-full px-4 py-3 bg-slate-950/60 border border-slate-800 rounded-xl text-white placeholder-slate-500 text-sm focus:outline-none focus:border-orange-500 focus:ring-1 focus:ring-orange-500 transition-all">
+                <label for="password_confirmation" class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
+                    Confirmar Contraseña
+                </label>
+                <input id="password_confirmation" type="password" name="password_confirmation" required minlength="8"
+                       placeholder="••••••••"
+                       class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:border-[#ccff00]">
             </div>
 
-            <button type="submit" class="w-full py-3.5 px-4 bg-[#ccff00] hover:bg-[#b3e600] text-slate-950 font-black rounded-full uppercase tracking-wider text-sm transition-all shadow-lg shadow-[#ccff00]/10 hover:shadow-[#ccff00]/20 mt-2">
-                Registrarse
+            <button type="submit"
+                    class="w-full py-3 mt-2 bg-[#ccff00] hover:bg-[#b3e600] text-slate-950 font-black rounded-xl uppercase tracking-wider text-sm transition-all shadow-lg shadow-[#ccff00]/15">
+                Registrarme
             </button>
         </form>
 
-        <div class="text-center mt-4 text-xs text-slate-400">
-            ¿Ya tienes una cuenta? <a href="{{ route('login') }}" class="text-orange-400 hover:underline">Inicia sesión</a>
-        </div>
+        <p class="mt-6 text-center text-sm text-slate-400">
+            ¿Ya tienes una cuenta?
+            <a href="{{ route('login') }}" class="text-[#ccff00] font-bold hover:underline">Inicia sesión</a>
+        </p>
     </div>
 </div>
 @endsection

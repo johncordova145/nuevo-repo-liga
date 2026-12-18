@@ -8,7 +8,7 @@
                 <a href="{{ route('admin.teams.index') }}" class="text-yellow-400 hover:underline">
                     ← Volver a Equipos
                 </a>
-                <span class="text-slate-600">|</span>
+                <span class="text-[#E0C7BB]">|</span>
                 <a href="{{ route('teams.public.show', $team) }}" target="_blank" class="text-emerald-400 hover:underline">
                     Ver plantilla pública ↗
                 </a>
@@ -45,7 +45,7 @@
         </div>
     @endif
 
-    <div class="bg-slate-900 border border-slate-800 rounded-xl shadow-lg overflow-hidden">
+    <div class="figma-glass-card border border-slate-800 rounded-xl shadow-lg overflow-hidden">
         <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse">
                 <thead>
@@ -105,7 +105,7 @@
     </div>
 </div>
 
-<dialog id="playerModal" class="rounded-xl shadow-2xl p-0 w-full max-w-md bg-slate-900 border border-slate-700 text-white backdrop:bg-black/70">
+<dialog id="playerModal" class="rounded-xl shadow-2xl p-0 w-full max-w-md figma-glass-card border border-slate-700 text-white backdrop:bg-black/70">
     <form id="playerForm" method="POST" action="{{ route('admin.teams.roster.store', $team) }}" class="p-6 space-y-4">
         @csrf
         <input type="hidden" name="_method" id="formMethod" value="POST">

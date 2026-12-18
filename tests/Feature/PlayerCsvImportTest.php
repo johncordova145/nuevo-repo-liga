@@ -13,6 +13,17 @@ class PlayerCsvImportTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $admin = \App\Models\User::firstOrCreate(
+            ['email' => 'admin.test@liga.pe'],
+            ['name' => 'Admin Test', 'password' => bcrypt('password'), 'role' => 'admin']
+        );
+        $this->actingAs($admin);
+    }
+
+
     public function test_admin_can_download_players_csv_template(): void
     {
         $response = $this->get(route('admin.players.template'));

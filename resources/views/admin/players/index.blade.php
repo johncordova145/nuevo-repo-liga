@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 
 @section('content')
-<div class="bg-slate-900 border border-slate-800 rounded-xl shadow-xl p-6">
+<div class="figma-glass-card border border-slate-800 rounded-xl shadow-xl p-6">
     <div class="flex flex-wrap justify-between items-center gap-4 mb-6">
         <div>
             <h2 class="text-xl font-bold text-white">Listado de Jugadores</h2>
@@ -104,7 +104,7 @@
 
 <!-- Modal Importar Jugadores por CSV (HU-10) -->
 <div id="importCsvModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 px-4">
-    <div class="bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden">
+    <div class="figma-glass-card border border-slate-700 rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden">
         <div class="flex items-center justify-between px-6 py-4 bg-slate-950 border-b border-slate-800">
             <h3 class="text-lg font-bold text-white">Importar Jugadores desde CSV</h3>
             <button type="button" onclick="closeImportModal()" class="text-gray-400 hover:text-white text-xl leading-none">&times;</button>

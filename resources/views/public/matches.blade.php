@@ -23,7 +23,9 @@
                 <li><a href="{{ route('ranking.public') }}">Clasificación</a></li>
                 <li><a href="{{ route('calendar.public') }}">Calendario</a></li>
                 @include('layouts.nav')
-                <li><a href="{{ route('admin.dashboard') }}" class="admin-link">Panel Admin</a></li>
+                <li>@if(auth()->check() && auth()->user()->canAccessAdminPanel())
+    <a href="{{ route('admin.dashboard') }}" class="admin-link">Panel Admin</a>
+@endif</li>
             </ul>
         </nav>
     </header>

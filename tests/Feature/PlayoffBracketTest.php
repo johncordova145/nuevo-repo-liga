@@ -11,6 +11,17 @@ class PlayoffBracketTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $admin = \App\Models\User::firstOrCreate(
+            ['email' => 'admin.test@liga.pe'],
+            ['name' => 'Admin Test', 'password' => bcrypt('password'), 'role' => 'admin']
+        );
+        $this->actingAs($admin);
+    }
+
+
     public function test_generates_playoff_bracket_and_advances_winners_to_macrorregional_final(): void
     {
         $teams = collect([
