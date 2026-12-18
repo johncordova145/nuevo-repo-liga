@@ -1,287 +1,260 @@
-@extends('layouts.admin')
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard — Liga Abancay F.D.P.B.</title>
+    <style>
+        :root {
+            --bg-main: #140c0a;
+            --sidebar-bg: #111113;
+            --card-bg: rgba(255, 255, 255, 0.05);
+            --card-border: rgba(255, 255, 255, 0.09);
+            --accent: #f97316;
+            --text-main: #f8fafc;
+            --text-muted: #9ca3af;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', system-ui, sans-serif; }
+        body {
+            background: radial-gradient(circle at 25% 20%, #431d12 0%, #1a0f0d 45%, #0f0d10 100%);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+        }
+        /* Sidebar */
+        .sidebar {
+            width: 250px;
+            background: var(--sidebar-bg);
+            border-right: 1px solid var(--card-border);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 1.25rem 1rem;
+            flex-shrink: 0;
+        }
+        .brand-user { display: flex; align-items: center; gap: 0.75rem; padding-bottom: 1.25rem; border-bottom: 1px solid var(--card-border); }
+        .ball-icon { width: 34px; height: 34px; border-radius: 50%; background: var(--accent); display: grid; place-items: center; font-weight: bold; color: #111; }
+        .nav-list { list-style: none; margin-top: 1rem; display: flex; flex-direction: column; gap: 0.35rem; }
+        .nav-item a {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0.65rem 0.85rem; border-radius: 10px;
+            color: var(--text-muted); text-decoration: none; font-size: 0.9rem; transition: 0.2s;
+        }
+        .nav-item.active > a, .nav-item a:hover { background: rgba(255,255,255,0.08); color: #fff; }
+        .sub-menu { list-style: none; padding-left: 1.75rem; margin: 0.35rem 0; border-left: 1px solid rgba(255,255,255,0.15); margin-left: 1.1rem; }
+        .sub-menu li a { padding: 0.4rem 0.5rem; font-size: 0.83rem; }
+        .btn-primary-orange {
+            display: block; width: 100%; text-align: center;
+            background: var(--accent); color: #111; font-weight: 700;
+            padding: 0.75rem; border-radius: 999px; text-decoration: none;
+            margin-top: 1.25rem; font-size: 0.9rem;
+        }
+        .sidebar-footer { border-top: 1px solid var(--card-border); padding-top: 1rem; display: flex; flex-direction: column; gap: 0.85rem; }
+        .logout-btn { background: none; border: none; color: var(--text-muted); cursor: pointer; text-align: left; font-size: 0.88rem; padding: 0.25rem 0.5rem; }
+        .league-badge { display: flex; align-items: center; gap: 0.6rem; font-size: 0.8rem; font-weight: 600; color: #e5e7eb; }
 
-@section('page_title', 'Dashboard')
+        /* Main Area */
+        .main { flex: 1; padding: 1.5rem 2rem; overflow-y: auto; }
+        .topbar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.75rem; }
+        .topbar h1 { font-size: 1.45rem; font-weight: 600; }
+        .search-box {
+            flex: 1; max-width: 440px;
+            background: rgba(255,255,255,0.07); border: 1px solid var(--card-border);
+            border-radius: 999px; padding: 0.55rem 1.1rem; color: #fff; outline: none;
+        }
+        .user-pill { display: flex; align-items: center; gap: 0.75rem; font-size: 0.85rem; }
+        .avatar { width: 36px; height: 36px; border-radius: 50%; background: #374151; display: grid; place-items: center; font-weight: 700; }
 
-@section('content')
-@php
-    $statsCollection = collect($stats ?? []);
-    $teamsVal = $statsCollection->first(fn($s) => str_contains(strtolower($s['label'] ?? ''), 'equipo'))['value']
-        ?? ($statsCollection[0]['value'] ?? 24);
-    $playersVal = $statsCollection->first(fn($s) => str_contains(strtolower($s['label'] ?? ''), 'jugador'))['value']
-        ?? ($statsCollection[1]['value'] ?? 315);
-    $matchesVal = $statsCollection->first(fn($s) => str_contains(strtolower($s['label'] ?? ''), 'partido'))['value']
-        ?? ($statsCollection[2]['value'] ?? 54);
-    $playoffsVal = $statsCollection->first(fn($s) => str_contains(strtolower($s['label'] ?? ''), 'playoff') || str_contains(strtolower($s['label'] ?? ''), 'noticia'))['value']
-        ?? ($statsCollection[3]['value'] ?? 8);
+        /* KPI Grid */
+        .section-title { font-size: 1rem; font-weight: 500; margin-bottom: 0.9rem; color: #e5e7eb; }
+        .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 1.5rem; }
+        .card {
+            background: var(--card-bg); border: 1px solid var(--card-border);
+            border-radius: 16px; padding: 1.15rem; backdrop-filter: blur(12px);
+        }
+        .kpi-icon { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; margin-bottom: 0.75rem; font-size: 0.9rem; }
+        .kpi-label { font-size: 0.82rem; color: var(--text-muted); margin-bottom: 0.25rem; }
+        .kpi-value { font-size: 1.55rem; font-weight: 700; }
+        .kpi-value span { font-size: 0.95rem; font-weight: 400; color: var(--text-muted); }
+        .kpi-sub { font-size: 0.75rem; color: var(--text-muted); margin-top: 0.35rem; }
 
-    $totalTeamsCap = max((int) $teamsVal, 24);
-    $totalMatchesCap = max((int) $matchesVal, 75);
-    $pendingMatches = max($totalMatchesCap - (int) $matchesVal, 0);
-    $completionPct = $totalMatchesCap > 0 ? min(100, (int) round(((int) $matchesVal / $totalMatchesCap) * 100)) : 72;
+        /* Bottom Grid */
+        .bottom-grid { display: grid; grid-template-columns: 1.85fr 1fr; gap: 1rem; }
+        .card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
+        .filters { display: flex; gap: 0.5rem; }
+        .filter-pill { background: #fff; color: #111; border: none; border-radius: 999px; padding: 0.3rem 0.75rem; font-size: 0.78rem; font-weight: 600; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
+        th { text-align: left; color: var(--text-muted); font-weight: 500; padding-bottom: 0.75rem; border-bottom: 1px solid var(--card-border); }
+        td { padding: 0.75rem 0; border-bottom: 1px solid rgba(255,255,255,0.04); }
+        .badge { padding: 0.22rem 0.65rem; border-radius: 999px; font-size: 0.74rem; font-weight: 600; display: inline-block; }
+        .badge-done { background: #bbf7d0; color: #166534; }
+        .badge-live { background: #fed7aa; color: #9a3412; }
+        .badge-prog { background: #e5e7eb; color: #1f2937; }
+        .mini-ring { width: 28px; height: 28px; border-radius: 50%; border: 2px solid #22c55e; display: grid; place-items: center; font-size: 0.65rem; }
 
-    $matchesList = isset($recentMatches) && count($recentMatches) > 0
-        ? collect($recentMatches)->map(function($m) {
-            $home = $m->homeTeam->name ?? ($m->local_team ?? 'Equipo Local');
-            $away = $m->awayTeam->name ?? ($m->visitor_team ?? 'Equipo Visita');
-            $statusRaw = strtolower($m->status ?? 'scheduled');
-            $status = match($statusRaw) {
-                'finished', 'finalizado', 'completed' => 'Finalizado',
-                'live', 'en_vivo', 'in_progress' => 'En Vivo',
-                default => 'Programado',
-            };
-            $progress = match($status) {
-                'Finalizado' => 100,
-                'En Vivo' => 56,
-                default => 0,
-            };
-            return [
-                'match' => "{$home} vs {$away}",
-                'category' => $m->category ?? 'Varones Mayores',
-                'date' => isset($m->match_date) ? \Carbon\Carbon::parse($m->match_date)->translatedFormat('M d, Y') : 'Nov 15, 2026',
-                'status' => $status,
-                'progress' => $progress,
-            ];
-        })->values()->all()
-        : [
-            ['match' => 'Guerreros vs Jaguares', 'category' => 'Varones Mayores', 'date' => 'Nov 15, 2026', 'status' => 'Finalizado', 'progress' => 100],
-            ['match' => 'Manco II vs Águilas', 'category' => 'Damas Mayores', 'date' => 'Nov 16, 2026', 'status' => 'En Vivo', 'progress' => 56],
-            ['match' => 'Univ. Micaela vs Kings', 'category' => 'Varones Mayores', 'date' => 'Nov 20, 2026', 'status' => 'En Vivo', 'progress' => 46],
-            ['match' => 'Leones vs San Vicente', 'category' => 'Varones Juvenil', 'date' => 'Dic 05, 2026', 'status' => 'Programado', 'progress' => 0],
-        ];
-@endphp
-
-<div class="max-w-[1200px] space-y-[24px]">
-
-    {{-- SECCIÓN 1: OVERVIEW E INDICADORES DEL CAMPEONATO --}}
-    <section id="indicadores" class="space-y-[15px]">
-        <h2 class="text-[20px] leading-[24px] font-semibold text-[#FFF3EB]">
-            Overview
-        </h2>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-[18px]">
-            <div class="figma-glass-card min-h-[172px] p-[16px] flex flex-col justify-between transition hover:border-[rgba(232,191,158,0.28)]">
-                <div class="w-[39px] h-[39px] rounded-[22px] bg-[#BA73E5] flex items-center justify-center">
-                    <svg class="w-[20px] h-[20px] text-white" viewBox="0 0 20 20" fill="none">
-                        <path d="M2 18h16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
-                        <rect x="3" y="8" width="3" height="7" rx="1" fill="currentColor"/>
-                        <rect x="8.5" y="5" width="3" height="10" rx="1" fill="currentColor"/>
-                        <rect x="14" y="2.5" width="3" height="12.5" rx="1" fill="currentColor"/>
-                    </svg>
-                </div>
-
-                <div class="mt-3 space-y-[3px]">
-                    <p class="text-[14px] leading-[17px] font-medium text-[#FFF3EB]">Total Equipos</p>
-                    <div class="flex items-baseline gap-[5px]">
-                        <span class="text-[28px] leading-[34px] font-semibold text-[#FFF3EB]">{{ $teamsVal }}</span>
-                        <span class="text-[20px] leading-[24px] font-normal text-[#FFF3EB]/85">/ {{ $totalTeamsCap }}</span>
-                    </div>
-                    <p class="text-[13px] leading-[16px] text-[#A7D18F]">{{ $teamsVal }} Clubes inscritos</p>
-                    <p class="text-[11px] leading-[13px] text-[#A7D18F]">+10% respecto al mes anterior</p>
-                </div>
-            </div>
-
-            <div class="figma-glass-card min-h-[172px] p-[16px] flex flex-col justify-between transition hover:border-[rgba(232,191,158,0.28)]">
-                <div class="w-[39px] h-[39px] rounded-[22px] bg-[#E38761] flex items-center justify-center">
-                    <svg class="w-[20px] h-[20px] text-[#FFF7F0]" viewBox="0 0 20 20" fill="none">
-                        <rect x="2.5" y="6" width="15" height="11" rx="2.2" stroke="currentColor" stroke-width="1.5"/>
-                        <path d="M7 6V4.5A1.5 1.5 0 0 1 8.5 3h3A1.5 1.5 0 0 1 13 4.5V6" stroke="currentColor" stroke-width="1.5"/>
-                        <path d="M2.5 10.5h15" stroke="currentColor" stroke-width="1.4"/>
-                    </svg>
-                </div>
-
-                <div class="mt-3 space-y-[3px]">
-                    <p class="text-[14px] leading-[17px] font-medium text-[#FFF3EB]">Jugadores Activos</p>
-                    <div class="flex items-baseline gap-[5px]">
-                        <span class="text-[28px] leading-[34px] font-semibold text-[#FFF3EB]">{{ $playersVal }}</span>
-                    </div>
-                    <p class="text-[13px] leading-[16px] text-[#F2D9CA]">{{ $playersVal }} Habilitados</p>
-                    <p class="text-[11px] leading-[13px] text-transparent select-none">&nbsp;</p>
-                </div>
-            </div>
-
-            <div class="figma-glass-card min-h-[172px] p-[16px] flex flex-col justify-between transition hover:border-[rgba(232,191,158,0.28)]">
-                <div class="w-[39px] h-[39px] rounded-[22px] bg-[#559FE9] flex items-center justify-center">
-                    <svg class="w-[20px] h-[20px] text-[#FFF7F0]" viewBox="0 0 20 20" fill="none">
-                        <circle cx="10" cy="10" r="7.5" stroke="currentColor" stroke-width="1.5"/>
-                        <path d="M10 6v4.2l2.8 1.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-                    </svg>
-                </div>
-
-                <div class="mt-3 space-y-[3px]">
-                    <p class="text-[14px] leading-[17px] font-medium text-[#FFF3EB]">Partidos Jugados</p>
-                    <div class="flex items-baseline gap-[5px]">
-                        <span class="text-[28px] leading-[34px] font-semibold text-[#FFF3EB]">{{ $matchesVal }}</span>
-                        <span class="text-[20px] leading-[24px] font-normal text-[#FFF3EB]/85">/ {{ $totalMatchesCap }}</span>
-                    </div>
-                    <p class="text-[13px] leading-[16px] text-[#F2D9CA]">{{ $completionPct }}% del calendario</p>
-                    <p class="text-[11px] leading-[13px] text-transparent select-none">&nbsp;</p>
+        /* Gauge */
+        .gauge-wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 1rem 0; }
+        .gauge-svg { width: 210px; height: 125px; }
+        .gauge-stats { width: 100%; margin-top: 1rem; font-size: 0.82rem; color: var(--text-muted); display: flex; flex-direction: column; gap: 0.35rem; }
+        @media (max-width: 1024px) {
+            .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+            .bottom-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <aside class="sidebar">
+        <div>
+            <div class="brand-user">
+                <div class="ball-icon">🏀</div>
+                <div>
+                    <div style="font-size:0.88rem;font-weight:600;">{{ auth()->user()->name ?? 'John Cordova' }}</div>
+                    <div style="font-size:0.75rem;color:var(--text-muted);">(Administrador)</div>
                 </div>
             </div>
 
-            <div class="figma-glass-card min-h-[172px] p-[16px] flex flex-col justify-between transition hover:border-[rgba(232,191,158,0.28)]">
-                <div class="w-[39px] h-[39px] rounded-[22px] bg-[#E7B64C] flex items-center justify-center">
-                    <svg class="w-[20px] h-[20px] text-[#FFF7F0]" viewBox="0 0 20 20" fill="none">
-                        <circle cx="10" cy="6.8" r="3.2" stroke="currentColor" stroke-width="1.5"/>
-                        <path d="M4 17c0-3.1 2.7-5.5 6-5.5s6 2.4 6 5.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-                    </svg>
-                </div>
+            <ul class="nav-list">
+                <li class="nav-item active">
+                    <a href="#"><span>⊞ Dashboard</span><span>^</span></a>
+                    <ul class="sub-menu">
+                        <li><a href="#overview">Indicadores</a></li>
+                        <li><a href="#partidos">Estadísticas</a></li>
+                        <li><a href="#progreso">Métricas</a></li>
+                    </ul>
+                </li>
+                <li class="nav-item"><a href="{{ url('/admin/teams') }}"><span>Equipos</span><span>⌄</span></a></li>
+                <li class="nav-item"><a href="{{ url('/admin/players') }}"><span>Jugadores</span><span>⌄</span></a></li>
+                <li class="nav-item"><a href="{{ url('/admin/matches') }}"><span>Partidos</span><span>⌄</span></a></li>
+                <li class="nav-item"><a href="{{ url('/playoffs') }}"><span>Playoffs</span><span>⌄</span></a></li>
+                <li class="nav-item"><a href="{{ url('/admin/news') }}"><span>Noticias</span></a></li>
+                <li class="nav-item"><a href="{{ url('/admin/users') }}"><span>Usuarios</span><span>⌄</span></a></li>
+                <li class="nav-item"><a href="#"><span>Configuración</span></a></li>
+            </ul>
 
-                <div class="mt-3 space-y-[3px]">
-                    <p class="text-[14px] leading-[17px] font-medium text-[#FFF3EB]">Playoffs Llaves</p>
-                    <div class="flex items-baseline gap-[5px]">
-                        <span class="text-[28px] leading-[34px] font-semibold text-[#FFF3EB]">{{ $playoffsVal }}</span>
-                        <span class="text-[20px] leading-[24px] font-normal text-[#FFF3EB]/85">/ 16</span>
-                    </div>
-                    <p class="text-[13px] leading-[16px] text-[#F2D9CA]">Llaves de semifinales</p>
-                    <p class="text-[11px] leading-[13px] text-transparent select-none">&nbsp;</p>
-                </div>
+            <a href="{{ url('/admin/matches') }}" class="btn-primary-orange">+ Programar Partido</a>
+        </div>
+
+        <div class="sidebar-footer">
+            <form method="POST" action="{{ route('logout') }}">
+                @csrf
+                <button type="submit" class="logout-btn">↪ Cerrar sesión</button>
+            </form>
+            <div class="league-badge">
+                <span>🏆</span>
+                <span>Liga Abancay F.D.P.B.</span>
             </div>
         </div>
-    </section>
+    </aside>
 
-    {{-- SECCIÓN 2: RESUMEN DE PARTIDOS + PROGRESO DEL CAMPEONATO --}}
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-[20px] items-stretch">
+    <main class="main">
+        <header class="topbar">
+            <h1>Dashboard</h1>
+            <input type="text" class="search-box" placeholder="🔍 Buscar partidos, equipos...">
+            <div class="user-pill">
+                <div class="avatar">{{ strtoupper(substr(auth()->user()->name ?? 'JC', 0, 2)) }}</div>
+                <div>
+                    <div style="font-weight:600;">{{ auth()->user()->name ?? 'John Cordova' }}</div>
+                    <div style="font-size:0.75rem;color:var(--text-muted);">Administrador</div>
+                </div>
+            </div>
+        </header>
 
-        <section id="resumen-partidos"
-                 x-data="{
-                    selectedCat: 'Todas',
-                    selectedStatus: 'Todos',
-                    rows: @js($matchesList),
-                    get filteredRows() {
-                        return this.rows.filter(r =>
-                            (this.selectedCat === 'Todas' || r.category === this.selectedCat) &&
-                            (this.selectedStatus === 'Todos' || r.status === this.selectedStatus)
-                        );
-                    }
-                 }"
-                 class="lg:col-span-7 figma-glass-card p-[22px] flex flex-col justify-between">
+        <div class="section-title" id="overview">Overview</div>
+        <section class="kpi-grid">
+            <div class="card">
+                <div class="kpi-icon" style="background:rgba(168,85,247,0.2);color:#c084fc;">📊</div>
+                <div class="kpi-label">Total Equipos</div>
+                <div class="kpi-value">{{ $totalTeams ?? 24 }} <span>/ {{ $totalTeams ?? 24 }}</span></div>
+                <div class="kpi-sub"><span style="color:#4ade80;">{{ $totalTeams ?? 24 }}</span> Clubes inscritos</div>
+            </div>
+            <div class="card">
+                <div class="kpi-icon" style="background:rgba(249,115,22,0.2);color:#fb923c;">👤</div>
+                <div class="kpi-label">Jugadores Activos</div>
+                <div class="kpi-value">{{ $totalPlayers ?? 315 }}</div>
+                <div class="kpi-sub">{{ $totalPlayers ?? 315 }} Habilitados</div>
+            </div>
+            <div class="card">
+                <div class="kpi-icon" style="background:rgba(59,130,246,0.2);color:#60a5fa;">🕒</div>
+                <div class="kpi-label">Partidos Jugados</div>
+                <div class="kpi-value">{{ $playedMatches ?? 54 }} <span>/ {{ $totalMatches ?? 75 }}</span></div>
+                <div class="kpi-sub">{{ $completionPct ?? 72 }}% del calendario</div>
+            </div>
+            <div class="card">
+                <div class="kpi-icon" style="background:rgba(234,179,8,0.2);color:#facc15;">🏅</div>
+                <div class="kpi-label">Playoffs Llaves</div>
+                <div class="kpi-value">8 <span>/ 16</span></div>
+                <div class="kpi-sub">Llaves de semifinales</div>
+            </div>
+        </section>
 
-            <div>
-                <div class="flex flex-wrap items-center justify-between gap-3 mb-[20px]">
-                    <h3 class="text-[17px] leading-[21px] font-semibold text-[#FFF2E9]">
-                        Resumen de Partidos
-                    </h3>
-
-                    <div class="flex items-center gap-[10px]">
-                        <select x-model="selectedCat"
-                                aria-label="Filtrar por categoría"
-                                class="h-[32px] px-[14px] rounded-full bg-[#FFF2E9] text-[#21110A] text-[12px] font-semibold cursor-pointer focus:outline-none">
-                            <option value="Todas">Categoría</option>
-                            <option value="Varones Mayores">Varones Mayores</option>
-                            <option value="Damas Mayores">Damas Mayores</option>
-                            <option value="Varones Juvenil">Varones Juvenil</option>
-                        </select>
-
-                        <select x-model="selectedStatus"
-                                aria-label="Filtrar por estado"
-                                class="h-[32px] px-[14px] rounded-full bg-[#FFF2E9] text-[#21110A] text-[12px] font-semibold cursor-pointer focus:outline-none">
-                            <option value="Todos">Estado</option>
-                            <option value="Finalizado">Finalizado</option>
-                            <option value="En Vivo">En Vivo</option>
-                            <option value="Programado">Programado</option>
-                        </select>
+        <section class="bottom-grid">
+            <div class="card" id="partidos">
+                <div class="card-header">
+                    <h2 style="font-size:1rem;font-weight:500;">Resumen de Partidos</h2>
+                    <div class="filters">
+                        <select class="filter-pill"><option>Categoría</option></select>
+                        <select class="filter-pill"><option>Estado</option></select>
                     </div>
                 </div>
-
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse">
-                        <thead>
-                            <tr class="border-b border-[rgba(255,244,234,0.12)] text-[12px] font-semibold text-[#FFF2E9]">
-                                <th class="pb-3 pr-3">Partido</th>
-                                <th class="pb-3 px-2">Categoría</th>
-                                <th class="pb-3 px-2">Fecha</th>
-                                <th class="pb-3 px-2">Estado</th>
-                                <th class="pb-3 pl-2 text-right">Progreso</th>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Partido</th>
+                            <th>Categoría</th>
+                            <th>Fecha</th>
+                            <th>Estado</th>
+                            <th>Progreso</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse($recentMatches ?? [] as $m)
+                            @php
+                                $isDone = in_array(strtolower($m->status ?? ''), ['finished', 'finalizado', 'completed']);
+                                $isLive = in_array(strtolower($m->status ?? ''), ['live', 'en vivo', 'in_progress']);
+                                $pct = $isDone ? 100 : ($isLive ? 50 : 0);
+                            @endphp
+                            <tr>
+                                <td>{{ $m->home_name }} vs {{ $m->away_name }}</td>
+                                <td>{{ $m->category ?? $m->stage ?? 'Varones Mayores' }}</td>
+                                <td>{{ $m->match_date ?? $m->date ?? 'Por definir' }}</td>
+                                <td>
+                                    @if($isDone)
+                                        <span class="badge badge-done">Finalizado</span>
+                                    @elseif($isLive)
+                                        <span class="badge badge-live">En Vivo</span>
+                                    @else
+                                        <span class="badge badge-prog">Programado</span>
+                                    @endif
+                                </td>
+                                <td><div class="mini-ring">{{ $pct }}%</div></td>
                             </tr>
-                        </thead>
-                        <tbody class="divide-y divide-[rgba(255,244,234,0.06)] text-[13px]">
-                            <template x-for="(item, index) in filteredRows" :key="index">
-                                <tr class="hover:bg-white/[0.03] transition">
-                                    <td class="py-3.5 pr-3 font-medium text-[#FFF2E9] whitespace-nowrap" x-text="item.match"></td>
-                                    <td class="py-3.5 px-2 text-[#E0C7BB] whitespace-nowrap" x-text="item.category"></td>
-                                    <td class="py-3.5 px-2 text-[#E0C7BB] whitespace-nowrap" x-text="item.date"></td>
-                                    <td class="py-3.5 px-2 whitespace-nowrap">
-                                        <span class="inline-flex items-center px-3 py-1 rounded-full text-[11px] font-semibold"
-                                              :class="{
-                                                'bg-[#A7D18F]/25 text-[#A7D18F]': item.status === 'Finalizado',
-                                                'bg-[#E7B64C]/25 text-[#E7B64C]': item.status === 'En Vivo',
-                                                'bg-[#559FE9]/25 text-[#8BC2F8]': item.status === 'Programado'
-                                              }"
-                                              x-text="item.status"></span>
-                                    </td>
-                                    <td class="py-3.5 pl-2 text-right">
-                                        <div class="inline-flex items-center justify-center relative w-[30px] h-[30px]">
-                                            <svg class="w-[30px] h-[30px] -rotate-90" viewBox="0 0 32 32">
-                                                <circle cx="16" cy="16" r="12" fill="none" stroke="rgba(255,242,233,0.15)" stroke-width="2.6"/>
-                                                <circle cx="16" cy="16" r="12" fill="none"
-                                                        :stroke="item.status === 'Finalizado' ? '#7BC67E' : (item.status === 'En Vivo' ? '#E38761' : 'transparent')"
-                                                        stroke-width="2.6"
-                                                        stroke-linecap="round"
-                                                        :stroke-dasharray="75.4"
-                                                        :stroke-dashoffset="75.4 - (75.4 * item.progress / 100)"/>
-                                            </svg>
-                                            <span class="absolute text-[8px] font-semibold text-[#FFF2E9]" x-text="item.progress + '%'"></span>
-                                        </div>
-                                    </td>
-                                </tr>
-                            </template>
-                        </tbody>
-                    </table>
-                </div>
+                        @empty
+                            <tr>
+                                <td colspan="5" style="color:var(--text-muted);text-align:center;padding:1.5rem 0;">
+                                    No hay partidos registrados aún. Usa "+ Programar Partido" para crear el primero.
+                                </td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
             </div>
-        </section>
 
-        {{-- Medidor Semicircular: Progreso del Campeonato --}}
-        <section id="progreso-campeonato" class="lg:col-span-5 figma-glass-card p-[22px] flex flex-col justify-between">
-            <h3 class="text-[17px] leading-[21px] font-semibold text-[#FFF2E9]">
-                Progreso del Campeonato
-            </h3>
-
-            <div class="my-4 flex flex-col items-center justify-center">
-                <div class="relative w-[250px] h-[145px] flex items-end justify-center">
-                    <svg class="w-full h-full overflow-visible" viewBox="0 0 240 135">
-                        <g stroke="rgba(255,242,233,0.28)" stroke-width="1.2">
-                            @for($i = 0; $i <= 36; $i++)
-                                @php
-                                    $angle = -180 + ($i * 5);
-                                    $rad = deg2rad($angle);
-                                    $x1 = 120 + cos($rad) * 102;
-                                    $y1 = 118 + sin($rad) * 102;
-                                    $x2 = 120 + cos($rad) * 110;
-                                    $y2 = 118 + sin($rad) * 110;
-                                @endphp
-                                <line x1="{{ round($x1, 2) }}" y1="{{ round($y1, 2) }}" x2="{{ round($x2, 2) }}" y2="{{ round($y2, 2) }}" />
-                            @endfor
-                        </g>
-
-                        <path d="M 30 118 A 90 90 0 0 1 210 118" fill="none" stroke="rgba(255,242,233,0.16)" stroke-width="10" stroke-linecap="round"/>
-                        <path d="M 30 118 A 90 90 0 0 1 82 36" fill="none" stroke="#4CAF50" stroke-width="10" stroke-linecap="round"/>
-                        <path d="M 86 34 A 90 90 0 0 1 168 42" fill="none" stroke="#E7B64C" stroke-width="10" stroke-linecap="round"/>
-                        <path d="M 172 45 A 90 90 0 0 1 206 95" fill="none" stroke="#E47935" stroke-width="10" stroke-linecap="round"/>
-
-                        <text x="15" y="122" fill="#BEAEAA" font-size="9" font-family="Inter">0</text>
-                        <text x="48" y="34" fill="#BEAEAA" font-size="9" font-family="Inter">25</text>
-                        <text x="180" y="34" fill="#BEAEAA" font-size="9" font-family="Inter">75</text>
-                        <text x="216" y="122" fill="#BEAEAA" font-size="9" font-family="Inter">100</text>
+            <div class="card" id="progreso">
+                <h2 style="font-size:1rem;font-weight:500;margin-bottom:0.5rem;">Progreso del Campeonato</h2>
+                <div class="gauge-wrap">
+                    <svg class="gauge-svg" viewBox="0 0 200 115">
+                        <path d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="14" stroke-linecap="round"/>
+                        <path d="M 20 100 A 80 80 0 0 1 155 45" fill="none" stroke="#f59e0b" stroke-width="14" stroke-linecap="round"/>
+                        <text x="100" y="82" text-anchor="middle" fill="#fff" font-size="24" font-weight="700">{{ $completionPct ?? 72 }}%</text>
+                        <text x="100" y="100" text-anchor="middle" fill="#9ca3af" font-size="11">Completado</text>
                     </svg>
-
-                    <div class="absolute bottom-2 text-center">
-                        <p class="text-[30px] leading-[34px] font-bold text-[#FFF2E9]">{{ $completionPct }}%</p>
-                        <p class="text-[12px] text-[#E0C7BB]">Completado</p>
+                    <div class="gauge-stats">
+                        <div>Partidos Jugados: <strong style="color:#fff;">{{ $playedMatches ?? 54 }}</strong></div>
+                        <div>Pendientes: <strong style="color:#fff;">{{ $pendingMatches ?? 21 }}</strong></div>
                     </div>
                 </div>
             </div>
-
-            <div class="space-y-1 text-[13px] pt-2">
-                <p class="text-[#FFF2E9] font-medium">
-                    Partidos Jugados: <span class="font-semibold">{{ $matchesVal }}</span>
-                </p>
-                <p class="text-[#E0C7BB]">
-                    Pendientes: <span class="font-semibold text-[#FFF2E9]">{{ $pendingMatches }}</span>
-                </p>
-            </div>
         </section>
-    </div>
-
-</div>
-@endsection
+    </main>
+</body>
+</html>
