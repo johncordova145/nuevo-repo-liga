@@ -64,6 +64,7 @@ Route::get('/equipos/{team}', [\App\Http\Controllers\TeamPublicController::class
 // Rutas administrativas protegidas por roles (HU-07 / HU-11 / HU-12)
 Route::middleware(['auth', 'role:admin,planillero'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/indicadores', [\App\Http\Controllers\Admin\AnalyticsController::class, 'indicators'])->name('dashboard.indicators');
 
     // Jugadores e importación CSV [HU-10]
     Route::get('players/template', [PlayerController::class, 'downloadTemplate'])->name('players.template');

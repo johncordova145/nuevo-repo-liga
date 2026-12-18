@@ -117,8 +117,8 @@
                                 <div class="relative pl-[20px] flex flex-col gap-[13px]">
                                     <span class="pointer-events-none absolute left-[2px] top-0 bottom-[8px] w-[1.3px] bg-[#776760]"></span>
 
-                                    <a href="{{ route('admin.dashboard') }}#indicadores"
-                                       class="relative text-[14px] leading-[17px] transition-colors {{ $isDash ? 'text-[#FFF2E9]' : 'text-[#BEAEAA] hover:text-[#FFF2E9]' }}">
+                                    <a href="{{ route('admin.dashboard.indicators') }}"
+                                       class="relative text-[14px] leading-[17px] transition-colors {{ request()->routeIs('admin.dashboard.indicators') ? 'text-[#E47935] font-semibold' : 'text-[#BEAEAA] hover:text-[#FFF2E9]' }}">
                                         <span class="pointer-events-none absolute -left-[18px] top-1/2 w-[12px] h-[1.3px] bg-[#776760]"></span>
                                         Indicadores
                                     </a>

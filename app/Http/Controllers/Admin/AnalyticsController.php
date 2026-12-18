@@ -1,0 +1,111 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\GameMatch;
+use App\Models\News;
+use App\Models\Player;
+use App\Models\PlayerMatchStat;
+use App\Models\PlayoffMatch;
+use App\Models\Team;
+use App\Models\User;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
+
+class AnalyticsController extends Controller
+{
+    private function normalizeCategory(?string $category): string
+    {
+        $clean = strtolower(trim((string) $category));
+
+        return array_key_exists($clean, Team::CATEGORIES) ? $clean : 'todos';
+    }
+
+    public function indicators(Request $request): View
+    {
+        $categoria = $this->normalizeCategory($request->query('categoria'));
+
+        $teamsQuery = Team::withCount('players');
+        if ($categoria !== 'todos') {
+            $teamsQuery->where('category', $categoria);
+        }
+        $teams = $teamsQuery->orderBy('name')->get();
+        $teamIds = $teams->pluck('id');
+
+        $matchesQuery = GameMatch::with(['homeTeam', 'awayTeam'])->withCount('playerStats');
+        if ($categoria !== 'todos') {
+            $matchesQuery->where(function ($q) use ($teamIds) {
+                $q->whereIn('home_team_id', $teamIds)->orWhereIn('away_team_id', $teamIds);
+            });
+        }
+        $matches = $matchesQuery->orderByDesc('played_at')->get();
+
+        $totalMatches = $matches->count();
+        $finishedMatches = $matches->where('status', GameMatch::FINISHED);
+        $liveMatchesCount = $matches->where('status', GameMatch::LIVE)->count();
+        $scheduledMatchesCount = $matches->where('status', GameMatch::SCHEDULED)->count();
+        $finishedCount = $finishedMatches->count();
+
+        $completionRate = $totalMatches > 0 ? round(($finishedCount / $totalMatches) * 100, 1) : 0.0;
+
+        $finishedWithStatsCount = $finishedMatches->where('player_stats_count', '>', 0)->count();
+        $statsCoverageRate = $finishedCount > 0 ? round(($finishedWithStatsCount / $finishedCount) * 100, 1) : 0.0;
+
+        $totalTeams = $teams->count();
+        $totalPlayers = $teams->sum('players_count');
+        $avgPlayersPerTeam = $totalTeams > 0 ? round($totalPlayers / $totalTeams, 1) : 0.0;
+
+        $playoffsTotal = PlayoffMatch::count();
+        $playoffsFinished = PlayoffMatch::where('status', 'finished')->count();
+        $publishedNews = News::published()->count();
+        $draftNews = News::whereNull('published_at')->count();
+
+        $allTeams = Team::withCount('players')->get();
+        $allMatches = GameMatch::select('id', 'home_team_id', 'away_team_id', 'status')->get();
+
+        $categoryBreakdown = collect(Team::CATEGORIES)->map(function (string $label, string $key) use ($allTeams, $allMatches) {
+            $catTeams = $allTeams->where('category', $key);
+            $catTeamIds = $catTeams->pluck('id');
+            $catMatches = $allMatches->filter(fn ($m) => $catTeamIds->contains($m->home_team_id) || $catTeamIds->contains($m->away_team_id));
+            $catFinished = $catMatches->where('status', GameMatch::FINISHED)->count();
+            $catTotal = $catMatches->count();
+
+            return [
+                'key'       => $key,
+                'label'     => $label,
+                'teams'     => $catTeams->count(),
+                'players'   => $catTeams->sum('players_count'),
+                'matches'   => $catTotal,
+                'finished'  => $catFinished,
+                'pending'   => max($catTotal - $catFinished, 0),
+                'progress'  => $catTotal > 0 ? (int) round(($catFinished / $catTotal) * 100) : 0,
+            ];
+        })->values();
+
+        $matchesWithoutStats = $finishedMatches->where('player_stats_count', 0)->take(6);
+        $incompleteRosters = $teams->where('players_count', '<', 5)->take(6);
+
+        return view('admin.analytics.indicators', [
+            'categoria'              => $categoria,
+            'categories'             => Team::CATEGORIES,
+            'totalMatches'           => $totalMatches,
+            'finishedCount'          => $finishedCount,
+            'liveMatchesCount'       => $liveMatchesCount,
+            'scheduledMatchesCount'  => $scheduledMatchesCount,
+            'completionRate'         => $completionRate,
+            'finishedWithStatsCount' => $finishedWithStatsCount,
+            'statsCoverageRate'      => $statsCoverageRate,
+            'totalTeams'             => $totalTeams,
+            'totalPlayers'           => $totalPlayers,
+            'avgPlayersPerTeam'      => $avgPlayersPerTeam,
+            'playoffsTotal'          => $playoffsTotal,
+            'playoffsFinished'       => $playoffsFinished,
+            'publishedNews'          => $publishedNews,
+            'draftNews'              => $draftNews,
+            'categoryBreakdown'      => $categoryBreakdown,
+            'matchesWithoutStats'    => $matchesWithoutStats,
+            'incompleteRosters'      => $incompleteRosters,
+        ]);
+    }
+}
